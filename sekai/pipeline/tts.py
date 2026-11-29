@@ -1,4 +1,4 @@
-# VOICEVOX 青山龍星ノーマル(id13) speed1.1 で全シーンを合成
+# VOICEVOX 青山龍星ノーマル(id13) speed1.15 で全シーンを合成（KOH指定 2026-11-29。18話までは1.1）
 import wave, io, json, os
 from common import W
 import script
@@ -13,7 +13,7 @@ os.makedirs(f'{W}/audio',exist_ok=True); durs=[]
 for i,(part,nar,*_) in enumerate(script.SCENES,1):
     t=nar
     for a,b in rep: t=t.replace(a,b)
-    q=syn.create_audio_query(t, SID); q.speed_scale=1.1
+    q=syn.create_audio_query(t, SID); q.speed_scale=float(os.environ.get("SPEED","1.15"))
     w=syn.synthesis(q, SID)
     open(f"{W}/audio/{i:02d}.wav","wb").write(w)
     with wave.open(io.BytesIO(w)) as f: durs.append(round(f.getnframes()/f.getframerate(),2))
