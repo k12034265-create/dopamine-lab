@@ -1,0 +1,48 @@
+<html><head><meta charset="utf-8"><style>
+body{margin:0;width:1080px;height:1920px;background:#121018;font-family:'Noto Sans CJK JP';font-weight:900;color:#fff;overflow:hidden}
+svg{position:absolute;left:0;top:0}
+</style></head><body><svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const S = [0.2, 3.75, 8.2, 12.55], END = 16.5, LOOP = 0.45, TOTAL = END + LOOP;
+const cl = (x) => Math.max(0, Math.min(1, x)), eo = (x) => 1 - Math.pow(1 - cl(x), 3), pop = (x) => { x = cl(x); return x < .7 ? eo(x / .7) * 1.12 : 1.12 - .12 * eo((x - .7) / .3); };
+const T = (x, y, s, size, col = '#fff', o = {}) => `<text x="${x}" y="${y}" font-size="${size}" fill="${col}" text-anchor="${o.a || 'middle'}" font-family="${o.serif ? 'Noto Serif CJK JP' : 'Noto Sans CJK JP'}" font-weight="900" stroke="#000" stroke-width="${o.sw ?? size * .12}" paint-order="stroke" opacity="${o.op ?? 1}">${s}</text>`;
+const Y = '#ffd84a', CY = '#7fe3ff', RED = '#ff4a3d';
+const bub = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-80" y="-52" width="160" height="104" rx="44" fill="#fff"/><path d="M-24,48 L-48,88 L8,48 Z" fill="#fff"/><circle cx="-32" r="10" fill="#556"/><circle cx="0" r="10" fill="#556"/><circle cx="32" r="10" fill="#556"/></g>`;
+const tv = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-120" y="-80" width="240" height="150" rx="12" fill="#1a1c22" stroke="#8a90a0" stroke-width="6"/><rect x="-104" y="-66" width="208" height="122" rx="6" fill="#4a86c8"/><path d="M-40,70 L-60,100 M40,70 L60,100" stroke="#8a90a0" stroke-width="8"/></g>`;
+const dc = (x, y, s) => { let g = `<g transform="translate(${x},${y}) scale(${s})"><rect x="-200" y="-120" width="400" height="200" rx="6" fill="#3a3f4c" stroke="#59606f" stroke-width="4"/>`; for (let i = 0; i < 4; i++) g += `<rect x="-170" y="${-90 + i * 40}" width="340" height="8" rx="4" fill="${CY}" opacity=".7"/>`; for (let i = 0; i < 5; i++) g += `<circle cx="${-150 + i * 75}" cy="-136" r="18" fill="#22252e" stroke="#59606f" stroke-width="4"/>`; return g + '</g>'; };
+const sky = (x, y, s) => { let g = `<g transform="translate(${x},${y}) scale(${s})">`; [[-90, 90], [-60, 140], [-25, 110], [10, 170], [45, 120], [80, 95]].forEach(([dx, h]) => { g += `<rect x="${dx - 16}" y="${-h}" width="32" height="${h}" fill="#6a7a9a"/>`; for (let r = 0; r < h / 24 - 1; r++) g += `<rect x="${dx - 8}" y="${-h + 10 + r * 24}" width="6" height="8" fill="#ffd27a"/><rect x="${dx + 2}" y="${-h + 10 + r * 24}" width="6" height="8" fill="#ffd27a"/>`; }); return g + '</g>'; };
+const coins = (x, y, n, s) => { let g = ''; for (let i = 0; i < n; i++) g += `<ellipse cx="${x}" cy="${y - i * 14 * s}" rx="${46 * s}" ry="${14 * s}" fill="#e8c04a" stroke="#8a6a1a" stroke-width="${3 * s}"/>`; return g; };
+const bill = (x, y, s, k) => { let g = `<g transform="translate(${x},${y}) scale(${s}) rotate(-3)"><rect x="-260" y="-330" width="520" height="660" rx="10" fill="#f4efe2"/>` + T(0, -262, '電気ご使用量のお知らせ', 34, '#2a2622', { sw: 0, serif: true }) + `<path d="M-220,-232 H220" stroke="#b8ad96" stroke-width="3"/>`;
+  ['電気そのもの', '電線の使用料', '燃料費の調整', '再エネ賦課金'].forEach((a, i) => { const yy = -170 + i * 92; g += T(-210, yy, a, 34, '#2a2622', { a: 'start', sw: 0 }) + `<path d="M-220,${yy + 30} H220" stroke="#ddd3bd" stroke-width="2"/>`; });
+  g += `<rect x="-236" y="${-170 + 4 * 92 - 50}" width="472" height="80" rx="8" fill="${RED}" opacity="${(.25 * k).toFixed(2)}"/>` + T(0, -170 + 4 * 92 + 10, '予約代　？？？', 40, RED, { sw: 0, op: k });
+  return g + '</g>'; };
+function scene(t) {
+  let g = '';
+  // 上の問いかけ（ずっと出す）
+  g += T(540, 210, 'AIで、電気代は', 84, '#fff') + T(540, 330, '上がる？', 110, Y);
+  if (t < S[1]) { // AI1回＝テレビ9秒
+    const lt = t + .8; g += bub(300, 820, 2.2 * pop(lt / .5)) + T(540, 840, '＝', 140, '#fff', { op: cl(lt / .4) }) + tv(790, 800, 1.7 * pop((lt - .2) / .5));
+    const sec = Math.min(9, Math.max(0, (lt - .6) * 4)); g += T(790, 1120, `テレビ ${sec.toFixed(0)}秒`, 96, Y);
+    g += T(300, 1120, 'AIに1回', 80, '#fff');
+  } else if (t < S[2]) { // 東京都1つ分
+    const lt = t - S[1], k1 = eo((lt - .2) / 1), k2 = eo((lt - 1.4) / 1.1), H = 620, y1 = 1380;
+    g += `<rect x="170" y="${y1 - H * k1}" width="300" height="${H * k1}" rx="10" fill="#e8c87a"/><rect x="610" y="${y1 - H * k2}" width="300" height="${H * k2}" rx="10" fill="${CY}"/>`;
+    g += sky(320, y1 + 170, .9) + dc(760, y1 + 150, .55);
+    if (k1 > .8) g += T(320, y1 - H * k1 + 90, '東京都', 60, '#2a2018', { sw: 0 }); if (k2 > .8) g += T(760, y1 - H * k2 + 90, 'AIの倉庫', 60, '#0a1a24', { sw: 0 });
+    if (lt > 2.6) g += T(540, 640, 'ほぼ同じ量', 110, Y);
+  } else if (t < S[3]) { // 予約代 3年で11倍
+    const lt = t - S[2], n = Math.floor(23 * eo((lt - .4) / 2.2));
+    g += coins(300, 1400, 2, 2) + T(300, 1520, '3年前', 60, '#ddd') + coins(780, 1400, n, 2) + T(780, 1520, '今', 60, '#ddd');
+    g += T(540, 620, 'アメリカの', 70, '#fff') + T(540, 720, '「電気の予約代」', 80, CY);
+    if (lt > 2.6) g += `<g transform="translate(540,1700) scale(${pop((lt - 2.6) / .4)})">` + T(0, 0, '3年で11倍', 150, RED) + '</g>';
+  } else { // あなたの電気代にも？
+    const lt = t - S[3]; g += bill(540, 1050, 1.35, cl((lt - .8) / .6));
+    if (lt > 1.6) g += T(540, 1640, 'あなたの電気代にも？', 92, Y);
+  }
+  g += T(540, 1850, '世界のネタバレ', 40, '#888', { sw: 0 });
+  return g; }
+window.FRAME = (t) => { const s = document.getElementById('s'); let html = `<rect width="1080" height="1920" fill="#121018"/>` + scene(Math.min(t, END - .001));
+  if (t > END) { const a = cl((t - END) / LOOP); html += `<g opacity="${a.toFixed(3)}"><rect width="1080" height="1920" fill="#121018"/>${scene(0.001)}</g>`; }
+  s.innerHTML = html; };
+window.TOTAL = TOTAL; window.STARTS = S;
+</script></body></html>
