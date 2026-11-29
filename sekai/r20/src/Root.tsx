@@ -1,0 +1,3 @@
+import {Composition} from 'remotion';import {Scene} from './Ep';import tl from './tl.json';import {T} from './T';
+export const D3=[0,2,3,4,5,7,10,15,18,20,21,24,25,37,38,39,40,41,42,45,46,47,50,53,56,59,60,61,62,63,64,66,70,71,73,76,82,87,88];
+export const Root=()=><>{(tl as any[]).map((x,i)=>{const h=D3.includes(i);return <Composition key={i} id={`S${i}`} component={Scene} defaultProps={{i}} durationInFrames={h?Math.ceil(x.frames/2):x.frames} fps={h?15:30} width={1920} height={1080}/>;})}{[1,2].map(v=><Composition key={'t'+v} id={`T${v}`} component={T} defaultProps={{v}} durationInFrames={60} fps={30} width={1920} height={1080}/>)}</>;
