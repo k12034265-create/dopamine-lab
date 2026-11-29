@@ -31,3 +31,5 @@
 | 2026-11-27 | 最後の1個、ぴったりハマる？ | 隙間ゼロのパズル seed1（新型・初投稿・gen/puzzle.py・9×14マス28ピース・最後のL字が2回回ってハマる）26秒 | 2026-11-30 20:00 予約 | https://youtube.com/shorts/navFxfRFEkY |
 | 2026-11-28 | ズームし続けたら…ループの切れ目、分かる？ | 無限ズーム seed1（新型・初投稿・gen/zoom.py・花びら→ビーズ→星の入れ子12段・完全ループ）26秒 | 2026-12-01 12:00 予約 | https://youtube.com/shorts/lEzqFkHwHGw |
 | 2026-11-28 | 砂を1粒ずつ積み上げたら、何粒目で崩れる？ | 砂山の大崩落 seed1（新型・初投稿・新スクリプト gen/avalanche.py・急な虹色の砂の塔→最後の白い1粒で大崩落・3,608粒カウンター）26秒 | 2026-12-01 20:00 予約 | https://youtube.com/shorts/lexV_2QRWz0 |
+| 2026-11-29 | 満タンになるたび分裂…最後は何の絵になる？ | 満タン分裂 v2 seed4（絵当て版・--pic snowman --levels 9・512個で雪だるま）26秒 | 2026-12-02 12:00 予約 | https://youtube.com/shorts/zaRAF3vPfDQ |
+| 2026-11-29 | この輪郭、砂で埋めたら何になる？ | 砂（砂のお城・素材とつながるオチ・--ghost で輪郭が0秒から見える）seed51・26秒 | 2026-12-02 20:00 予約 | https://youtube.com/shorts/FzExhEu3ep8 |
