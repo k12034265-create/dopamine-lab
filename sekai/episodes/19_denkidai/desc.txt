@@ -1,0 +1,35 @@
+AIに1回質問する電気はテレビ9秒分。それなのに、なぜAIが増えると電気代が上がるのか？
+データセンターと電気料金の仕組みから、AIと電気代の本当の関係をネタバレします！
+
+▼目次
+0:00 プロローグ：AIで電気代は上がる？
+0:59 第1章：AIに1回聞くと、テレビ9秒分の電気
+3:23 第2章：東京都1つ分の電気を食うデータセンター
+5:51 第3章：電気代は「使った分」だけじゃない
+8:18 第4章：アメリカでは、もう電気代の請求書に届いた
+10:28 第5章：日本にも、同じ仕組み（容量市場）がある
+12:29 第6章：今の電気代値上げの主犯は、AIじゃない
+14:50 第7章：電気代を守る手
+
+▼参考文献
+Google Cloud (2025) https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference
+IEA (2025) https://www.iea.org/reports/energy-and-ai
+電力広域的運営推進機関 (2026) https://www.occto.or.jp/assets/news/juyousoutei/260121_juyousoutei_r1.pdf
+ITmedia ビジネス (2026) https://www.itmedia.co.jp/business/spv/2609/17/news052.html
+東洋経済オンライン (2026) https://toyokeizai.net/articles/-/889608
+セレクトラ・容量拠出金 (2026) https://selectra.jp/energy/news/capacity-contribution-2026
+LBNL・EIA・PJM（報道）(2026) https://www.wftv.com/news/how-data-center/EZXZIDKMFYZ6PK7LB7OCPYQNYI/
+Columbia CGEP (2026) https://www.energypolicy.columbia.edu/publications/the-effects-of-load-growth-on-electricity-prices-in-the-united-states-a-literature-review/
+セレクトラ・託送料金 (2026) https://selectra.jp/energy/news/electricity-price-increase-ranking-november-2026
+共同通信 (2026) https://kumanichi.com/articles/2020713
+セレクトラ・補助金 (2026) https://selectra.jp/energy/news/electricity-price-increase-2026
+セレクトラ・再エネ賦課金 (2026) https://selectra.jp/energy/news/renewable-energy-surcharge-abolition-savings-2026
+資源エネルギー庁・データセンター (2026) https://www.enecho.meti.go.jp/category/saving_and_new/saving/enterprise/factory/support-tools/data/dc_gaiyo.pdf
+資源エネルギー庁・夏季需給 (2026) https://www.meti.go.jp/shingikai/enecho/denryoku_gas/jisedai_kiban/pdf/006_05_00.pdf
+セレクトラ・ホルムズ海峡 (2026) https://selectra.jp/energy/news/hormuz-strait-status-electricity-gas-impact
+ウェザーニュース (2026) https://weathernews.jp/news/202609/180101/
+
+※2026年11月時点の公表情報をもとにしています。料金・見通しは変わる可能性があります。
+音声：VOICEVOX:青山龍星
+
+#電気代 #解説 #世界のネタバレ #AI #データセンター #電気料金 #値上げ #容量市場 #再エネ賦課金

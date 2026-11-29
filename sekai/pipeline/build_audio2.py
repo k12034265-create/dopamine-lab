@@ -4,6 +4,7 @@ import numpy as np, wave, json, os, sys, glob
 from common import W
 from timeline import build
 TL = build(); SR = 48000; FPS = 30
+if os.environ.get('MAXSEC'): TL = [x for x in TL if x['start'] < float(os.environ['MAXSEC'])]
 total = sum(x['frames'] for x in TL) / FPS; N = int(total * SR)
 rng = np.random.default_rng(7)
 
@@ -62,7 +63,33 @@ def noise(dur, dec, lp=8):
     return x * np.exp(-tt * dec) * np.minimum(1, tt / .003)
 def add(a, b):
     n = max(len(a), len(b)); o = np.zeros(n); o[:len(a)] += a; o[:len(b)] += b; return o
+def _verb(x, t=.35, mix=.22):
+    n = int(t * SR); ir = rng.standard_normal(n) * np.exp(-np.arange(n) / SR * 9); ir = np.convolve(ir, np.ones(6) / 6, mode='same'); ir /= np.sqrt(np.sum(ir ** 2))
+    w = np.convolve(x, ir)[:len(x) + n]; o = np.zeros(len(w)); o[:len(x)] += x; return o * (1 - mix) + w * mix * .5
+def _bp(x, lo, hi):
+    X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); X[(f < lo) | (f > hi)] = 0; return np.fft.irfft(X, len(x))
+def sfx2(kind):
+    # 11/29 KOH「効果音がダサい」→ 柔らかく短い音に作り直し（マリンバ風・木の音・紙の音・空気の音）
+    if kind == 'pop':   # マリンバ風の「ポン」：基音＋4倍音、すぐ減衰
+        return _verb(add(add(tone(784, 784, .35, 14, .7), tone(3136, 3136, .08, 60, .18)), tone(392, 392, .2, 20, .25)))
+    if kind == 'tick':  # 木の「コッ」
+        return _verb(add(.6 * _bp(noise(.05, 80, 1), 900, 2500), tone(1400, 1300, .04, 90, .25)), .2, .15)
+    if kind == 'stamp': # 紙に判子：低い「トン」＋紙のこすれ
+        return _verb(add(tone(110, 80, .18, 22, .9), .35 * _bp(noise(.08, 40, 1), 1500, 5000)), .3, .2)
+    if kind == 'swish': # 空気の「ふわっ」：ノイズを帯域で上下させる
+        n = int(.4 * SR); tt = np.arange(n) / SR; x = _bp(rng.standard_normal(n), 400, 3500) * np.sin(np.pi * tt / .4) ** 2
+        return .45 * x
+    if kind == 'chime': # 柔らかい2音（ソ→ド）
+        return _verb(add(tone(784, 784, 1.0, 4, .3), np.concatenate([np.zeros(int(.12 * SR)), tone(1046.5, 1046.5, 1.0, 4, .3)])), .5, .3)
+    if kind == 'count':
+        out = np.zeros(int(1.0 * SR))
+        for j in range(10):
+            s = int(j * (.05 + .006 * j) * SR); p = .6 * _bp(noise(.03, 120, 1), 1500, 3500)
+            if s + len(p) < len(out): out[s:s + len(p)] += p
+        return out
+    return np.zeros(10)
 def sfx(kind):
+    if os.environ.get('SFXSTYLE', '2') == '2': return sfx2(kind)
     if kind == 'pop': return add(tone(900, 520, .12, 30, .8), .2 * noise(.03, 120, 3))
     if kind == 'tick': return tone(2200, 2000, .04, 90, .5)
     if kind == 'stamp': return add(tone(130, 60, .25, 14, 1.0), .5 * noise(.12, 30, 20))
@@ -82,6 +109,7 @@ def sfx(kind):
         return out
     return np.zeros(10)
 VOL = {'pop': .16, 'tick': .12, 'stamp': .22, 'chime': .12, 'swish': .10, 'count': .10}
+if os.environ.get('SFXSTYLE', '2') == '2': VOL = {'pop': .13, 'tick': .12, 'stamp': .16, 'chime': .10, 'swish': .08, 'count': .09}
 fx = np.zeros(N + SR * 3); used = []
 dirs = sys.argv[1:] or [f'{W}/clips_k']
 manual = {3: [(0.3, 'chime')], 13: [(0.2, 'swish')], 37: [(0.2, 'swish')], 44: [(0.2, 'swish')], 48: [(0.2, 'swish')]}
