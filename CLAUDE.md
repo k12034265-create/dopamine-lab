@@ -15,7 +15,8 @@ YouTubeショートチャンネル「ドーパミンラボ」（@dopamin-lab、�
 - 1回の実行で足りない枠だけ補充する（最大6本）。足りていれば何もしない。
 
 ## 前提・制約
-- アップロードはKOHのMacの内蔵ブラウザ（`mcp__remote-devices__Claude_Browser__*`）でYouTube Studioを操作して行う。
+- アップロードはKOHのMacの内蔵ブラウザ（`mcp__remote-devices__Claude_Browser__*`）でYouTube Studioを操作して行う。Studio のURLには `?authuser=0` を付ける（付けないと別アカウントで開いて403になることがある）。
+- 公開予約の日付は、カレンダーの日付をクリックして選ぶ（入力欄への文字入力は反映されない）。日付を変えると時刻が0:00に戻るので、時刻は日付の後に入れる。
 - **Macに届かない（スリープ・オフライン・ツールが無い）ときは、何もせず静かに終了する。** KOHにMacを起こすよう頼まない。
 - Studioのアップロード画面のファイル選択は使えない。代わりに、動画をこのリポジトリの `videos/` に push し、Studioのページ内で `fetch('https://raw.githubusercontent.com/k12034265-create/dopamine-lab/main/videos/<file>')` → `File` → `DataTransfer` で `input[type=file]` に入れて `change` を発火させる。（Studioの要素はShadow DOMの中にあるので、全shadowRootを再帰検索するヘルパーを使う）
 - 公開予約のアップロードが終わった動画ファイルは `videos/` から削除して push する（リポジトリを軽く保つ）。
