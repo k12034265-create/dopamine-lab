@@ -1,13 +1,17 @@
 """絵の具を垂らして紙を折ると…（デカルコマニー・非ボール型）。
 紙の右半分に絵の具がポタポタ落ちる → 左半分をパタンと折って押す → 開くと左右対称の絵（蝶）が出る。
 これを2回（大きな色の滴→細かい模様の滴）繰り返し、最後に絵が完成する。0秒で絵の具がもう落ちている。
-使い方: python gen/fold.py SEED 出力.mp4 [--dur 26]
+使い方: python gen/fold.py SEED 出力.mp4 [--dur 26] [--pic butterfly|ladybug]
+  --pic ladybug: 1回目は赤い滴だけ（赤い丸い形）→2回目に黒い点・頭・脚が入って、てんとう虫になる。
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, colorsys
 ARGS = sys.argv[1:]
 DUR_ = 26.0
+PIC = 'butterfly'
+if '--pic' in ARGS:
+    _i = ARGS.index('--pic'); PIC = ARGS[_i + 1]; del ARGS[_i:_i + 2]
 if '--dur' in ARGS:
     _i = ARGS.index('--dur'); DUR_ = float(ARGS[_i + 1]); del ARGS[_i:_i + 2]
 import lib
@@ -42,53 +46,100 @@ def ell(cx, cy, ax, ay, ang):
     return u * u + v * v
 
 
-up = ell(215, 470, 250, 215, -28)
-lo = ell(165, 840, 165, 200, 22)
-wing = ((up < 1) | (lo < 1)) & (xx > 18)
-wing_u8 = wing.astype(np.uint8)
-dist = cv2.distanceTransform(wing_u8, cv2.DIST_L2, 5)
-tgt = np.zeros((PH, HW, 3), np.float32)
-r_in = np.clip(np.hypot(xx, yy - 640) / 520, 0, 1)
-base_up = np.stack([np.array(colorsys.hsv_to_rgb((HUE + 0.12 * k) % 1, 0.85, 1.0)) for k in np.linspace(0, 1, 32)])
-base_lo = np.stack([np.array(colorsys.hsv_to_rgb((HUE + 0.45 + 0.12 * k) % 1, 0.8, 0.95)) for k in np.linspace(0, 1, 32)])
-ki = np.clip((r_in * 31).astype(int), 0, 31)
-in_up = (up < 1)
-tgt[:] = np.where(in_up[..., None], base_up[ki], base_lo[ki])
-basecol = tgt.copy()
-band = wing & (dist < 34)
-tgt[band] = (0.07, 0.05, 0.08)
-# white spots in the band
-spots = []
-for k in range(9):
-    a = np.radians(-80 + k * 20)
-    spots.append((215 + 250 * 0.93 * np.cos(a - np.radians(28)), 470 + 215 * 0.93 * np.sin(a - np.radians(28))))
-spot_mask = np.zeros((PH, HW), bool)
-for sx, sy in spots:
-    m = np.hypot(xx - sx, yy - sy) < 11
-    m &= band
-    spot_mask |= m
-tgt[spot_mask] = (1, 1, 0.95)
-# eye spot on the lower wing
-ex, ey = 190, 880
-de = np.hypot(xx - ex, yy - ey)
-tgt[(de < 58) & wing] = (1.0, 0.85, 0.2)
-tgt[(de < 34) & wing] = (0.07, 0.05, 0.08)
-tgt[(de < 12) & wing] = (1, 1, 1)
-# veins
-for a in (-60, -35, -10, 15, 45, 75):
-    ra = np.radians(a)
-    d = np.abs((xx - 20) * np.sin(ra) - (yy - 650) * np.cos(ra))
-    along = (xx - 20) * np.cos(ra) + (yy - 650) * np.sin(ra)
-    tgt[(d < 3.5) & (along > 40) & wing & (dist > 20)] *= 0.45
-# body + head + antenna
-body = ((xx < 22) & (np.abs(yy - 680) < 300) & ((xx / 22) ** 2 + ((yy - 680) / 300) ** 2 < 1)) | (np.hypot(xx, yy - 345) < 34)
-ant = np.zeros((PH, HW), bool)
-for tt in np.linspace(0, 1, 120):
-    ax_, ay_ = 10 + 150 * tt, 320 - 210 * tt - 40 * np.sin(tt * 3.1)
-    ant |= np.hypot(xx - ax_, yy - ay_) < 4.5
-ant |= np.hypot(xx - 160, yy - 110 + 40 * np.sin(3.1)) < 13
-fullmask = wing | body | ant
-tgt[body | ant] = (0.12, 0.09, 0.1)
+if PIC == 'ladybug':
+    # ladybug (right half; x=0 is the fold / the line between the two wings)
+    HUE = rng.uniform(-0.015, 0.03) % 1
+    shell_e = ell(0, 760, 395, 470, 0)
+    wing = shell_e < 1
+    wing_u8 = wing.astype(np.uint8)
+    dist = cv2.distanceTransform(wing_u8, cv2.DIST_L2, 5)
+    rr_ = np.clip(np.hypot((xx - 150) / 395, (yy - 600) / 470), 0, 1.3)
+    tgt = np.zeros((PH, HW, 3), np.float32)
+    for c_ in range(3):
+        pass
+    hsv_r = np.array(colorsys.hsv_to_rgb(HUE, 0.92, 1.0), np.float32)
+    hsv_d = np.array(colorsys.hsv_to_rgb((HUE + 0.985) % 1, 0.95, 0.72), np.float32)
+    kk = np.clip(rr_, 0, 1)[..., None]
+    tgt[:] = hsv_r * (1 - kk) + hsv_d * kk
+    basecol = tgt.copy()
+    BLK = (0.07, 0.05, 0.08)
+    LSP = [(175, 545, 72), (300, 800, 82), (150, 1040, 68), (0, 760, 0)]
+    spot_mask = np.zeros((PH, HW), bool)
+    for sx, sy, sr in LSP[:3]:
+        spot_mask |= np.hypot(xx - sx, yy - sy) < sr
+    crease = wing & (xx < 9)
+    head = (ell(0, 300, 195, 140, 0) < 1) & ~wing
+    eyes_m = (np.hypot(xx - 100, yy - 262) < 30) & head
+    ant = np.zeros((PH, HW), bool)
+    for tt in np.linspace(0, 1, 120):
+        ax_, ay_ = 40 + 130 * tt, 185 - 120 * tt - 30 * np.sin(tt * 3.1)
+        ant |= np.hypot(xx - ax_, yy - ay_) < 5
+    ant |= np.hypot(xx - 170, yy - 65) < 14
+    legs = np.zeros((PH, HW), bool)
+    LEG = [((300, 470), (445, 400)), ((385, 740), (468, 790)), ((330, 1060), (450, 1150))]
+    for (x0_, y0_), (x1_, y1_) in LEG:
+        for tt in np.linspace(0, 1, 80):
+            legs |= np.hypot(xx - (x0_ + (x1_ - x0_) * tt), yy - (y0_ + (y1_ - y0_) * tt)) < 9
+    legs &= ~wing
+    tgt[spot_mask | crease | head | ant | legs] = BLK
+    tgt[eyes_m] = (1, 1, 0.95)
+    # glossy highlight on the shell
+    hl = (ell(170, 520, 110, 60, -30) < 1) & wing & ~spot_mask
+    tgt[hl] = tgt[hl] * 0.6 + 0.4
+    fullmask = wing | head | ant | legs
+    band = np.zeros((PH, HW), bool); spots = []; ex, ey = 0, 0
+
+
+else:
+    up = ell(215, 470, 250, 215, -28)
+    lo = ell(165, 840, 165, 200, 22)
+    wing = ((up < 1) | (lo < 1)) & (xx > 18)
+    wing_u8 = wing.astype(np.uint8)
+    dist = cv2.distanceTransform(wing_u8, cv2.DIST_L2, 5)
+    tgt = np.zeros((PH, HW, 3), np.float32)
+    r_in = np.clip(np.hypot(xx, yy - 640) / 520, 0, 1)
+    base_up = np.stack([np.array(colorsys.hsv_to_rgb((HUE + 0.12 * k) % 1, 0.85, 1.0)) for k in np.linspace(0, 1, 32)])
+    base_lo = np.stack([np.array(colorsys.hsv_to_rgb((HUE + 0.45 + 0.12 * k) % 1, 0.8, 0.95)) for k in np.linspace(0, 1, 32)])
+    ki = np.clip((r_in * 31).astype(int), 0, 31)
+    in_up = (up < 1)
+    tgt[:] = np.where(in_up[..., None], base_up[ki], base_lo[ki])
+    basecol = tgt.copy()
+    band = wing & (dist < 34)
+    tgt[band] = (0.07, 0.05, 0.08)
+    # white spots in the band
+    spots = []
+    for k in range(9):
+        a = np.radians(-80 + k * 20)
+        spots.append((215 + 250 * 0.93 * np.cos(a - np.radians(28)), 470 + 215 * 0.93 * np.sin(a - np.radians(28))))
+    spot_mask = np.zeros((PH, HW), bool)
+    for sx, sy in spots:
+        m = np.hypot(xx - sx, yy - sy) < 11
+        m &= band
+        spot_mask |= m
+    tgt[spot_mask] = (1, 1, 0.95)
+    # eye spot on the lower wing
+    ex, ey = 190, 880
+    de = np.hypot(xx - ex, yy - ey)
+    tgt[(de < 58) & wing] = (1.0, 0.85, 0.2)
+    tgt[(de < 34) & wing] = (0.07, 0.05, 0.08)
+    tgt[(de < 12) & wing] = (1, 1, 1)
+    # veins
+    for a in (-60, -35, -10, 15, 45, 75):
+        ra = np.radians(a)
+        d = np.abs((xx - 20) * np.sin(ra) - (yy - 650) * np.cos(ra))
+        along = (xx - 20) * np.cos(ra) + (yy - 650) * np.sin(ra)
+        tgt[(d < 3.5) & (along > 40) & wing & (dist > 20)] *= 0.45
+    # body + head + antenna
+    body = ((xx < 22) & (np.abs(yy - 680) < 300) & ((xx / 22) ** 2 + ((yy - 680) / 300) ** 2 < 1)) | (np.hypot(xx, yy - 345) < 34)
+    ant = np.zeros((PH, HW), bool)
+    for tt in np.linspace(0, 1, 120):
+        ax_, ay_ = 10 + 150 * tt, 320 - 210 * tt - 40 * np.sin(tt * 3.1)
+        ant |= np.hypot(xx - ax_, yy - ay_) < 4.5
+    ant |= np.hypot(xx - 160, yy - 110 + 40 * np.sin(3.1)) < 13
+    fullmask = wing | body | ant
+    tgt[body | ant] = (0.12, 0.09, 0.1)
+
+
 
 
 def noise(seed, scale, octaves=3):
@@ -115,22 +166,41 @@ n1 = len(pts)
 for i, (py, px) in enumerate(pts):
     tl = -2.4 + (R1_END - 0.4 + 2.4) * (i / (n1 - 1)) ** 0.8   # ~4 drops already landed at 0s
     drops.append((tl, float(px), float(py), float(rng.uniform(78, 112)), basecol[py, px], 1))
-d2 = []
-bc = np.argwhere(band & ~spot_mask)
-for k in range(26):
-    py, px = bc[rng.integers(len(bc))]; d2.append((px, py, rng.uniform(16, 26), (0.07, 0.05, 0.08)))
-d2.append((ex, ey, 52, (1.0, 0.85, 0.2))); d2.append((ex, ey, 30, (0.07, 0.05, 0.08)))
-for sx, sy in spots[::2]:
-    d2.append((sx, sy, 12, (1, 1, 0.95)))
-for yb in np.linspace(400, 950, 6):
-    d2.append((6, yb, 22, (0.12, 0.09, 0.1)))
-d2.append((4, 345, 32, (0.12, 0.09, 0.1)))
-for tt in np.linspace(0.2, 1, 5):
-    d2.append((10 + 150 * tt, 320 - 210 * tt - 40 * np.sin(tt * 3.1), 9, (0.12, 0.09, 0.1)))
-order = rng.permutation(len(d2))
-eye = [26, 27]   # yellow then black: keep this order
-seq = [i for i in order if i not in eye]
-seq = seq[:len(seq) // 2] + eye + seq[len(seq) // 2:]
+if PIC == 'ladybug':
+    d2 = []
+    for sx, sy, sr in LSP[:3]:
+        d2.append((sx, sy, sr * 0.85, BLK))
+        for k in range(2):
+            a_ = rng.uniform(0, 6.28); d2.append((sx + 0.35 * sr * np.cos(a_), sy + 0.35 * sr * np.sin(a_), sr * 0.45, BLK))
+    for yb in np.linspace(330, 1200, 7):
+        d2.append((4, yb, 16, BLK))
+    for k in range(6):
+        hc = np.argwhere(head & ~eyes_m); py, px = hc[rng.integers(len(hc))]; d2.append((px, py, rng.uniform(40, 60), BLK))
+    for (x0_, y0_), (x1_, y1_) in LEG:
+        for tt in (0.45, 0.9):
+            d2.append((x0_ + (x1_ - x0_) * tt, y0_ + (y1_ - y0_) * tt, 11, BLK))
+    for tt in np.linspace(0.2, 1, 4):
+        d2.append((40 + 130 * tt, 185 - 120 * tt - 30 * np.sin(tt * 3.1), 9, BLK))
+    eye = [len(d2)]
+    d2.append((100, 262, 28, (1, 1, 0.95)))
+    seq = [i for i in rng.permutation(len(d2)) if i not in eye] + eye
+else:
+    d2 = []
+    bc = np.argwhere(band & ~spot_mask)
+    for k in range(26):
+        py, px = bc[rng.integers(len(bc))]; d2.append((px, py, rng.uniform(16, 26), (0.07, 0.05, 0.08)))
+    d2.append((ex, ey, 52, (1.0, 0.85, 0.2))); d2.append((ex, ey, 30, (0.07, 0.05, 0.08)))
+    for sx, sy in spots[::2]:
+        d2.append((sx, sy, 12, (1, 1, 0.95)))
+    for yb in np.linspace(400, 950, 6):
+        d2.append((6, yb, 22, (0.12, 0.09, 0.1)))
+    d2.append((4, 345, 32, (0.12, 0.09, 0.1)))
+    for tt in np.linspace(0.2, 1, 5):
+        d2.append((10 + 150 * tt, 320 - 210 * tt - 40 * np.sin(tt * 3.1), 9, (0.12, 0.09, 0.1)))
+    order = rng.permutation(len(d2))
+    eye = [26, 27]   # yellow then black: keep this order
+    seq = [i for i in order if i not in eye]
+    seq = seq[:len(seq) // 2] + eye + seq[len(seq) // 2:]
 for j, i in enumerate(seq):
     px, py, R, c = d2[i]
     tl = U1 + 0.6 + (R2_END - U1 - 1.0) * (j / (len(seq) - 1)) ** 0.85
