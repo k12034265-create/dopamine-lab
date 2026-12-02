@@ -78,7 +78,7 @@
    - サムネ：`sekai/videos/NN_xxx_thumb.jpg` も push しておき、アップロード後に編集画面で `putThumb(rawURL)` → `#save`。（input に直接入れても反応しない。ボタンのクリックで呼ばれる input.click を横取りする）
 3. 公開できたら `sekai/videos/` の動画を削除して push。`sekai/log.md` に追記。
 4. **後片付け（KOH指定 2026-11-21、毎回やる）：** 投稿（公開 or 予約）とサムネ設定の確認まで終わったら、いらない素材を消す。
-   - KOHのMacの `~/Downloads` に落としたフリー素材（`.Q6L2SF6YDW.com.anthropic.claudefordesktop.*` や `p_*.jpg` など、その回で落としたもの）→ device_request_delete_permission で許可をもらって削除。
+   - KOHのMacの `~/Downloads` に落としたフリー素材（`.Q6L2SF6YDW.com.anthropic.claudefordesktop.*` や `p_*.jpg` など、その回で落としたもの）→ device_request_delete_permission で許可をもらって削除。**素材をクラウドで直接落とした回（STYLE.md「素材のダウンロード」）は、Macに何も置いていないのでこの手順は不要（許可の確認も出さない）。**
    - `sekai/videos/` に置いた動画・サムネ、作業用の `work/clips`・試作mp4（`/home/claude/*.mp4`）も削除。
    - 残すもの：台本・シーンのコード・使った写真（`episodes/NN/img/`）・title/desc/tags・サムネのHTMLとjpg。
 - **サムネを設定してから公開・予約する（KOH指定 2026-11-21、04で設定漏れ）。** 予約後に編集画面のサムネ欄で自作サムネが入っているか必ず確認する。スタイルは03キス風（実写写真＋グラデ太文字）。
