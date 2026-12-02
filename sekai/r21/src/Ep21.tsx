@@ -34,7 +34,7 @@ const Room:React.FC<{F:number;si:number;sf:number}>=({F,si,sf})=>{
 const HOUSES=Array.from({length:10},(_,i)=>{const a=-Math.PI*0.95+i/9*Math.PI*1.9;return {a,x:Math.sin(a)*4.3,z:Math.cos(a)*3.1-0.2,c:K.PAST[i%K.PAST.length]};});
 // 閉まった窓の数（実験の時間 t 秒）
 const closedAt=(t:number,t11:number)=>Math.round(cl(t,t11+1,t11+6,0,7));
-const Town:React.FC<{t:number;si:number;sf:number;t11:number;T10:number}>=({t,si,sf,t11,T10})=>{
+export const Town:React.FC<{t:number;si:number;sf:number;t11:number;T10:number}>=({t,si,sf,t11,T10})=>{
   const closed=closedAt(t,t11);
   // 玉：0.55秒ごとに1個（後半は0.25秒ごと）。行き先の家はローテーション
   const balls=useMemo(()=>{const L:any[]=[];let tt=T10,k=0;while(tt<70){L.push({t0:tt,h:(k*3)%10});tt+=tt>t11+4?0.22:0.55;k++;}return L;},[t11,T10]);
