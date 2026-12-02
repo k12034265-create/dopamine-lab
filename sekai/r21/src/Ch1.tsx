@@ -21,10 +21,10 @@ const Boxes:React.FC<{sf:number;si:number}>=({sf,si})=>{
   return <group>
     <K.BaseBoard w={9} d={5.4}/>
     {[-2.2,0,2.2].map((x,k)=>{const o=open(k);const win=si===37?k===1:si===39;const rise=o?cl(sf,(si===37?20:15+k*12),(si===37?36:31+k*12),0,1):0;
-      return <group key={k} position={[x,0.36,-0.2]}>
+      return <group key={k} position={[x,0,-0.2]}>
         <K.Box s={1.25} open={o} label={['A','B','C'][k]}/>
         {win&&rise>0&&<K.Sp p={[0,0.9+rise*0.5,0]} r={0.24} c="#f6c445" rough={0.3}/>}
-        {allTag&&<K.Cy p={[0,1.5,0.3]} r1={0.035} h={1.0} c="#b98a5a"/>}{allTag&&<group position={[0,2.05,0.3]}><K.B s={[0.9,0.32,0.04]} c="#ffd166" rad={0.03}/><K.Pl p={[0,0,0.025]} s={[0.86,0.28]} map={K.txt('当たり',{w:300,h:100,bg:'#ffd166',fg:'#3a2a10',size:64})}/></group>}
+        {allTag&&<K.Cy p={[0,1.5,-0.42]} r1={0.035} h={1.0} c="#b98a5a"/>}{allTag&&<group position={[0,2.05,-0.42]}><K.B s={[0.9,0.32,0.04]} c="#ffd166" rad={0.03}/><K.Pl p={[0,0,0.025]} s={[0.86,0.28]} map={K.txt('当たり',{w:300,h:100,bg:'#ffd166',fg:'#3a2a10',size:64})}/></group>}
       </group>;})}
   </group>;};
 
@@ -32,17 +32,20 @@ const Boxes:React.FC<{sf:number;si:number}>=({sf,si})=>{
 const PhoneSlot:React.FC<{sf:number}>=({sf})=>{const pull=sf%40<10?cl(sf%40,0,10,1,0):cl(sf%40,10,24,0,1);const sym=['？','？','？'];
   return <group>
     <K.BaseBoard w={7} d={4.4}/>
-    <group position={[-0.3,0.46,-0.2]} rotation={[-0.08,0,0]}>
-      <K.B p={[0,0.85,0]} s={[1.0,1.9,0.12]} c="#22262e" rad={0.12}/>
-      <K.Pl p={[0,0.85,0.065]} s={[0.86,1.72]} map={K.txt(sym.join(' '),{w:430,h:860,bg:'#e9f2f8',fg:'#d6404e',size:120})}/>
-      <K.B p={[0,-0.05,-0.25]} s={[0.8,0.12,0.5]} c="#3a3f4a" rad={0.04}/><K.Lever p={[1.25,-0.1,0]} s={0.8} on={pull} label=""/>
+    <K.B p={[-0.3,0.09,-0.25]} s={[1.3,0.18,0.9]} c="#3a3f4a" rad={0.05}/>
+    <K.B p={[-0.3,0.45,-0.55]} s={[0.9,0.6,0.1]} c="#3a3f4a" rad={0.03} r={[-0.25,0,0]}/>
+    <group position={[-0.3,0.18,-0.25]} rotation={[-0.12,0,0]}>
+      <K.B p={[0,0.95,0]} s={[1.0,1.9,0.12]} c="#22262e" rad={0.12}/>
+      <K.Pl p={[0,0.95,0.065]} s={[0.86,1.72]} map={K.txt(sym.join(' '),{w:430,h:860,bg:'#e9f2f8',fg:'#d6404e',size:120})}/>
     </group>
+    <K.Lever p={[1.35,0,-0.25]} s={0.8} on={pull} label=""/>
+    <K.Cy p={[0.6,0.04,-0.05]} r1={0.03} h={0.95} c="#222" r={[0,0,Math.PI/2]}/>
   </group>;};
 
 // ベルトコンベア：「あなた用」に選ばれた箱が流れてくる
 const Belt:React.FC<{sf:number}>=({sf})=><group>
   <K.BaseBoard w={9} d={4.6}/>
-  <K2.Conveyor p={[0,0,0]} len={7} f={sf*3} n={5} item={(k:number)=><group><K.Box s={0.55}/>{k===2&&<group position={[0,0.95,0]}><K.B s={[1.0,0.3,0.04]} c="#e8505b" rad={0.03}/><K.Pl p={[0,0,0.025]} s={[0.96,0.26]} map={K.txt('あなた用',{w:360,h:100,bg:'#e8505b',fg:'#ffffff',size:62})}/></group>}</group>}/>
+  <K2.Conveyor p={[0,0,0]} len={7} f={sf*3} n={5} item={(k:number)=><group><K.Box s={0.55}/>{k===2&&<K.Cy p={[0,0.68,0]} r1={0.025} h={0.5} c="#b98a5a"/>}{k===2&&<group position={[0,0.98,0]}><K.B s={[1.0,0.3,0.04]} c="#e8505b" rad={0.03}/><K.Pl p={[0,0,0.025]} s={[0.96,0.26]} map={K.txt('あなた用',{w:360,h:100,bg:'#e8505b',fg:'#ffffff',size:62})}/></group>}</group>}/>
 </group>;
 
 export const Ch1:React.FC=()=>{const {fps}=useVideoConfig();const F=useCurrentFrame()*30/fps+START[A];
