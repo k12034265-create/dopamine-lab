@@ -24,8 +24,8 @@ const Room:React.FC<{F:number;si:number;sf:number}>=({F,si,sf})=>{
     <K.Bed p={[-3.6,0,-1.6]} rot={0.0} c="#c9dcf0"/>
     <K.Desk p={[3.3,0,-2.9]} w={1.8}/><K.Chair p={[3.2,0,-2.05]} rot={Math.PI}/>
     <K.Laptop p={[3.5,0.8,-3.0]} s={0.8}/>
-    <K.Doll p={[-2.9,0.6,-0.9]} rot={0.5} s={0.95} kind="m" body="#7fb3e6" sit armR={1.3} face={si>=6?'sad':'normal'}/>
-    <K.Phone p={[-2.55,1.28,-0.55]} s={0.13} rx={-0.6} rot={-0.6} screen=" " bg="#ffd8e6"/>
+    <K.Doll p={[-3.62,0.06,-1.25]} rot={0.25} s={0.95} kind="m" body="#7fb3e6" sit base={false} armR={1.3} face={si>=6?'sad':'normal'}/>
+    <K.Phone p={[-3.45,1.02,-0.82]} s={0.13} rx={-0.6} rot={0.25} screen=" " bg="#ffd8e6"/>
     <K.Rug p={[-0.6,0.005,0.6]} s={[3.4,2.4]} c="#f2c9b0"/>
     <V.TagBoard p={[0.9,0.35,-3.75]} s={0.95} items={TAGS} shown={shown} hi={hi} title="今日のチェック"/>
   </K.DStage>;};
