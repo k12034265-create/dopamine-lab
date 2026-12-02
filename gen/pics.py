@@ -1,7 +1,7 @@
 """Original procedural pictures for reveal-type videos. pic(name, w, h) -> float32 (h,w,3) RGB in 0..1"""
 import numpy as np, colorsys
 
-TITLES = {'sunset': '夕焼けの海', 'stars': '星空', 'fireworks': '花火', 'fuji': '富士山', 'snowman': '雪だるま', 'tulips': 'チューリップ畑', 'wave': '大波と富士', 'xmastree': 'クリスマスツリー', 'momiji': '紅葉と鳥居', 'heart': 'しま模様のハート', 'balloons': '気球と街並み', 'sandcastle': '砂のお城'}
+TITLES = {'sunset': '夕焼けの海', 'stars': '星空', 'fireworks': '花火', 'fuji': '富士山', 'snowman': '雪だるま', 'tulips': 'チューリップ畑', 'wave': '大波と富士', 'xmastree': 'クリスマスツリー', 'momiji': '紅葉と鳥居', 'heart': 'しま模様のハート', 'balloons': '気球と街並み', 'sandcastle': '砂のお城', 'pyramid': '砂のピラミッド'}
 
 MASKS = {}  # 形の輪郭（sand.py --ghost 用）。pic() が対応する絵だけ入れる
 
@@ -368,4 +368,26 @@ def pic(name, w, h, seed=0):
         for cx, ty in ((0.16, 0.41), (0.84, 0.41), (0.5, 0.25)):
             img[(np.abs(u - cx) < 0.006) & (v > ty - 0.07) & (v < ty)] = (0.35, 0.25, 0.2)
             img[(u > cx) & (u < cx + 0.08 - (np.abs(v - (ty - 0.055)) * 3)) & (np.abs(v - (ty - 0.055)) < 0.02)] = (0.95, 0.15, 0.2)
+    elif name == 'pyramid':
+        # 砂→砂のピラミッド（素材そのものが形になる）。夕方の砂漠に、虹色の砂の層でできたピラミッド
+        ar = h / w
+        top = np.array([0.30, 0.20, 0.50]); mid = np.array([1.0, 0.62, 0.35])
+        img[:] = top + (mid - top) * np.clip(v / 0.62, 0, 1)[..., None]
+        img[np.hypot(u - 0.80, (v - 0.22) * ar) < 0.09] = (1.0, 0.90, 0.55)
+        dune = 0.80 + 0.04 * np.sin(u * 7 + 1.0) + 0.02 * np.sin(u * 17)
+        img[v > dune] = (0.93, 0.74, 0.45)
+        img[(v > dune) & ((xx.astype(int) * 7 + yy.astype(int) * 13) % 11 == 0)] = (0.80, 0.60, 0.35)
+        pyr = np.zeros((h, w), bool)
+        for cx, base, ht, hw_ in ((0.47, 0.86, 0.52, 0.40), (0.84, 0.84, 0.22, 0.17)):
+            pyr |= (v < base) & (v > base - ht * (1 - np.abs(u - cx) / hw_)) & (np.abs(u - cx) < hw_)
+        band = ((v + 0.004 * np.sin(u * 25)) * 30).astype(int)
+        cols = [_hsv(hh, 0.55, 0.97) for hh in (0.98, 0.07, 0.13, 0.33, 0.52, 0.62, 0.78)]
+        for k in range(7):
+            img[pyr & (band % 7 == k)] = cols[k]
+        # 右の面は少し暗く（立体感）
+        for cx, hw_ in ((0.47, 0.40), (0.84, 0.17)):
+            img[pyr & (u > cx) & (np.abs(u - cx) < hw_)] *= 0.78
+        # 石積みの横線
+        img[pyr & (((v * 1000).astype(int) % 26) < 2)] *= 0.7
+        MASKS['pyramid'] = pyr.copy()
     return np.clip(img, 0, 1)

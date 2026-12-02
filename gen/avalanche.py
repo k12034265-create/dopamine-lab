@@ -2,7 +2,8 @@
 台座の真ん中に、上から虹色の砂を1粒ずつ注いでいく。砂は「くっつく砂」なので普通よりずっと急な塔になる。
 注ぐのが止まったあと、最後に白く光る1粒がゆっくり落ちてきて、てっぺんに乗った瞬間、塔が一気に崩れて
 台座からあふれ落ち、床に低い砂山として広がる（オチ＝物理の結果そのもの）。下に「○粒」カウンター。
-使い方: python3 gen/avalanche.py SEED 出力.mp4 [--dur 26]
+使い方: python3 gen/avalanche.py SEED 出力.mp4 [--dur 26] [--ped 66] [--steep 4]
+  v2: --ped 46 --steep 6 で、細くて高い塔→もっと大きく崩れる。
   SEED で砂の色の始まり（色相）・崩れ方のゆらぎが変わる。
 テスト: FRAMES=120 python3 gen/avalanche.py 1 /tmp/x.mp4 （先頭120フレームだけ描く）
 """
@@ -29,11 +30,15 @@ GW, GH = 135, 176
 X0 = (W - GW * CS) // 2
 Y0 = 330
 PED_W, PED_H = 66, 30            # 台座（セル）
+if '--ped' in ARGS:              # v2: 台座の幅（せまいほど細く高い塔）
+    _i = ARGS.index('--ped'); PED_W = int(ARGS[_i + 1]); del ARGS[_i:_i + 2]
 PX0 = (GW - PED_W) // 2
 PX1 = PX0 + PED_W
 PY0 = GH - PED_H
 CXC = GW // 2
 R_BUILD = 4                      # 積むときの急さ（斜めに落ちるのに必要な段差）
+if '--steep' in ARGS:
+    _i = ARGS.index('--steep'); R_BUILD = int(ARGS[_i + 1]); del ARGS[_i:_i + 2]
 R_FALL = 1                       # 崩れたあと（ふつうの砂・45度）
 T_STOP = 18.0                    # 注ぎ終わり（動画の秒）
 T_LAND = T_STOP + 1.7            # 最後の1粒が着地
