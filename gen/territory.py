@@ -2,7 +2,8 @@
 2色のインクがマス目を塗り広げ合う。前半は空きマスを取り合い、全部埋まったあとは境界で押し合い。
 途中で何度かリードが入れ替わり、最後に勝った色が光って「○○の勝ち！」。
 0秒で両側からもう色が広がっていて、下に「赤 ○% | ○% 青」の綱引きバーが見えている。
-使い方: python gen/territory.py SEED 出力.mp4 [--dur 26]
+使い方: python gen/territory.py SEED 出力.mp4 [--dur 26] [--close]
+  --close: ラスト約3秒で最後の逆転→51〜52%の僅差で決着（終盤は小数点つき表示・「ギリギリで○の勝ち！」）
   SEED で勝つ色・逆転の回数とタイミング・地形が変わる。
 テスト: FRAMES=120 python gen/territory.py 1 /tmp/x.mp4 （先頭120フレームだけ描く）
 """
@@ -13,6 +14,9 @@ ARGS = sys.argv[1:]
 DUR_ = 26.0
 if '--dur' in ARGS:
     _i = ARGS.index('--dur'); DUR_ = float(ARGS[_i + 1]); del ARGS[_i:_i + 2]
+CLOSE = '--close' in ARGS            # v2: ラスト数秒で最後の逆転→僅差（小数点つき）で決着
+if CLOSE:
+    ARGS.remove('--close')
 import lib
 lib.DUR = DUR_; lib.NF = int(DUR_ * 60)
 from lib import *
@@ -36,10 +40,16 @@ T_FULL = 6.5                         # 空きマスが無くなる目安
 T_END = DUR - 3.6                    # 決着
 WIN = 1 if rng.random() < 0.5 else 2
 FINAL = 0.57 + 0.06 * rng.random()   # 勝った色の最終シェア
+if CLOSE:
+    FINAL = 0.515 + 0.006 * rng.random()
 # 目標の推移（赤のシェア）。リードが2〜3回入れ替わる
 nsw = int(rng.integers(2, 4))
 knots_t = np.linspace(T_FULL, T_END, nsw + 2)
+if CLOSE:   # 最後の逆転をラスト約3秒に寄せる
+    knots_t = np.concatenate([np.linspace(T_FULL, T_END - 3.0, nsw + 1), [T_END]])
 lead = 1 if (nsw % 2 == 0) == (WIN == 1) else 2       # 最初にリードする色（最後にWINになるように交互）
+if CLOSE:
+    lead = 3 - lead      # ラスト3秒の直前は負ける側がリード→最後に逆転
 vals = []
 for i in range(nsw + 1):
     who = lead if i % 2 == 0 else 3 - lead
@@ -238,8 +248,12 @@ for f in range(min(NF, LIMIT)):
     cv2.rectangle(img, (split, byc - 28), (bx1, byc + 28), COL[2], -1)
     cv2.line(img, (W // 2, byc - 40), (W // 2, byc + 40), (255, 255, 255), 3)
     cv2.rectangle(img, (bx0, byc - 28), (bx1, byc + 28), (255, 255, 255), 3)
-    put(img, f'{NAMES[1]} {round(100 * r_)}%', 250, byc - 95, 70, COL_RGB[1])
-    put(img, f'{round(100 * b_)}% {NAMES[2]}', W - 250, byc - 95, 70, COL_RGB[2])
+    if CLOSE and t > T_END - 3.5:
+        put(img, f'{NAMES[1]} {100 * r_:.1f}%', 250, byc - 95, 70, COL_RGB[1])
+        put(img, f'{100 * b_:.1f}% {NAMES[2]}', W - 250, byc - 95, 70, COL_RGB[2])
+    else:
+        put(img, f'{NAMES[1]} {round(100 * r_)}%', 250, byc - 95, 70, COL_RGB[1])
+        put(img, f'{round(100 * b_)}% {NAMES[2]}', W - 250, byc - 95, 70, COL_RGB[2])
     ld = LEAD[f]
     if lead_prev is not None and ld != lead_prev and t > 1:
         lead_pop = 1.0
@@ -255,7 +269,11 @@ for f in range(min(NF, LIMIT)):
         if t - 1 / FPS < T_END:
             flash = 0.5
         s_ = 1 + 1.4 * np.exp(-(t - T_END) * 7)
-        put(img, f'{NAMES[WINNER]}の勝ち！', 540, 240, 120, COL_RGB[WINNER], s_)
+        if CLOSE:
+            put(img, 'ギリギリで', 540, 150, 70, (255, 255, 255))
+            put(img, f'{NAMES[WINNER]}の勝ち！', 540, 270, 120, COL_RGB[WINNER], s_)
+        else:
+            put(img, f'{NAMES[WINNER]}の勝ち！', 540, 240, 120, COL_RGB[WINNER], s_)
     flash *= 0.88
     if flash > 0.02:
         img = cv2.addWeighted(img, 1.0, np.full_like(img, 255), flash, 0)
