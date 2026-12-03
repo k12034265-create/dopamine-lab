@@ -490,7 +490,7 @@ const FULL=(i:number)=>[3,13,26,55,68,78,89,0,1].includes(i)||IS3D(i)||[24,38,56
 const hudN=(i:number)=>i>75?5:i>66?4:i>56?3:i>38?2:i>24?1:0;
 export const Ep24:React.FC=()=>{const F=useCurrentFrame();let i=0;while(i<T.length-1&&F>=START[i+1])i++;const f=F-START[i];
   return <AbsoluteFill style={{background:'#111'}}>
-    {!IS3D(i)?<Back c={bgOf(i)} f={F} seed={i}/>:null}
+    <Back c={bgOf(i)} f={F} seed={i}/>
     <Enter i={i} f={f}><Scene i={i} f={f}/></Enter>
     {i>=11&&!FULL(i)&&!IS3D(i)&&<Hud n={hudN(i)} f={30}/>}
     <Sub i={i} f={f}/>
