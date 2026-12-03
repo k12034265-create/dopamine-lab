@@ -1,0 +1,56 @@
+<html><head><meta charset="utf-8"><style>
+body{margin:0;width:1080px;height:1920px;background:#121018;font-family:'Noto Sans CJK JP';font-weight:900;color:#fff;overflow:hidden}
+svg{position:absolute;left:0;top:0}
+</style></head><body><svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const S = [0.15, 6.6, 9.75, 15.8], END = 18.8, LOOP = 0.45, TOTAL = END + LOOP;
+const cl = (x) => Math.max(0, Math.min(1, x)), eo = (x) => 1 - Math.pow(1 - cl(x), 3), pop = (x) => { x = cl(x); return x < .7 ? eo(x / .7) * 1.12 : 1.12 - .12 * eo((x - .7) / .3); };
+const T = (x, y, s, size, col = '#fff', o = {}) => `<text x="${x}" y="${y}" font-size="${size}" fill="${col}" text-anchor="${o.a || 'middle'}" font-family="${o.serif ? 'Noto Serif CJK JP' : 'Noto Sans CJK JP'}" font-weight="900" stroke="#000" stroke-width="${o.sw ?? size * .12}" paint-order="stroke" opacity="${o.op ?? 1}">${s}</text>`;
+const Y = '#ffd84a', CY = '#7fe3ff', RED = '#ff4a3d';
+const bub = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-80" y="-52" width="160" height="104" rx="44" fill="#fff"/><path d="M-24,48 L-48,88 L8,48 Z" fill="#fff"/><circle cx="-32" r="10" fill="#556"/><circle cx="0" r="10" fill="#556"/><circle cx="32" r="10" fill="#556"/></g>`;
+const tv = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><rect x="-120" y="-80" width="240" height="150" rx="12" fill="#1a1c22" stroke="#8a90a0" stroke-width="6"/><rect x="-104" y="-66" width="208" height="122" rx="6" fill="#4a86c8"/><path d="M-40,70 L-60,100 M40,70 L60,100" stroke="#8a90a0" stroke-width="8"/></g>`;
+const dc = (x, y, s) => { let g = `<g transform="translate(${x},${y}) scale(${s})"><rect x="-200" y="-120" width="400" height="200" rx="6" fill="#3a3f4c" stroke="#59606f" stroke-width="4"/>`; for (let i = 0; i < 4; i++) g += `<rect x="-170" y="${-90 + i * 40}" width="340" height="8" rx="4" fill="${CY}" opacity=".7"/>`; for (let i = 0; i < 5; i++) g += `<circle cx="${-150 + i * 75}" cy="-136" r="18" fill="#22252e" stroke="#59606f" stroke-width="4"/>`; return g + '</g>'; };
+const sky = (x, y, s) => { let g = `<g transform="translate(${x},${y}) scale(${s})">`; [[-90, 90], [-60, 140], [-25, 110], [10, 170], [45, 120], [80, 95]].forEach(([dx, h]) => { g += `<rect x="${dx - 16}" y="${-h}" width="32" height="${h}" fill="#6a7a9a"/>`; for (let r = 0; r < h / 24 - 1; r++) g += `<rect x="${dx - 8}" y="${-h + 10 + r * 24}" width="6" height="8" fill="#ffd27a"/><rect x="${dx + 2}" y="${-h + 10 + r * 24}" width="6" height="8" fill="#ffd27a"/>`; }); return g + '</g>'; };
+const coins = (x, y, n, s) => { let g = ''; for (let i = 0; i < n; i++) g += `<ellipse cx="${x}" cy="${y - i * 14 * s}" rx="${46 * s}" ry="${14 * s}" fill="#e8c04a" stroke="#8a6a1a" stroke-width="${3 * s}"/>`; return g; };
+const bill = (x, y, s, k) => { let g = `<g transform="translate(${x},${y}) scale(${s}) rotate(-3)"><rect x="-260" y="-330" width="520" height="660" rx="10" fill="#f4efe2"/>` + T(0, -262, '電気ご使用量のお知らせ', 34, '#2a2622', { sw: 0, serif: true }) + `<path d="M-220,-232 H220" stroke="#b8ad96" stroke-width="3"/>`;
+  ['電気そのもの', '電線の使用料', '燃料費の調整', '再エネ賦課金'].forEach((a, i) => { const yy = -170 + i * 92; g += T(-210, yy, a, 34, '#2a2622', { a: 'start', sw: 0 }) + `<path d="M-220,${yy + 30} H220" stroke="#ddd3bd" stroke-width="2"/>`; });
+  g += `<rect x="-236" y="${-170 + 4 * 92 - 50}" width="472" height="80" rx="8" fill="${RED}" opacity="${(.25 * k).toFixed(2)}"/>` + T(0, -170 + 4 * 92 + 10, '予約代　？？？', 40, RED, { sw: 0, op: k });
+  return g + '</g>'; };
+
+
+const man=(x,y,s,c)=>`<g transform="translate(${x},${y}) scale(${s})" fill="${c}"><circle cx="0" cy="-60" r="16"/><rect x="-16" y="-42" width="32" height="40" rx="10"/><rect x="-14" y="-6" width="11" height="36" rx="5"/><rect x="3" y="-6" width="11" height="36" rx="5"/></g>`;
+const phone=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-70" y="-130" width="140" height="260" rx="22" fill="#1a1c22" stroke="#8a90a0" stroke-width="6"/><rect x="-58" y="-112" width="116" height="214" rx="10" fill="#ffd2dc"/><path d="M-20,-30 L28,0 L-20,30Z" fill="#fff"/></g>`;
+function scene(t){let g='';
+ if(t<S[1]){const lt=t;const a=eo((lt-1.0)/1.2),b=eo((lt-2.2)/1.4);
+  g+=T(540,230,'SNSや動画を',84,'#fff')+T(540,350,'1日4時間以上',100,Y)+T(540,460,'見る中学生は…',84,'#fff');
+  g+=`<rect x="160" y="1400" width="760" height="8" fill="#9aa0a8"/>`;
+  const h1=640*a,h2=455*b;
+  g+=`<rect x="230" y="${1400-h1}" width="240" height="${h1}" fill="#5aa0e6"/><rect x="610" y="${1400-h2}" width="240" height="${h2}" fill="${RED}"/>`;
+  g+=T(350,1470,'30分未満',50,'#ddd',{sw:0})+T(730,1470,'4時間以上',50,'#ddd',{sw:0});
+  g+=phone(730,1400-h2-170,b>0.9?0.8:0);
+  if(lt>3.6) g+=`<g transform="translate(540,1680) scale(${pop((lt-3.6)/.4)})">`+T(0,0,'数学 −18.5点',130,RED)+'</g>';
+  g+=T(540,1790,'中3・全国学力調査（文部科学省 2024）',32,'#999',{sw:0});
+ } else if(t<S[2]){const lt=t-S[1];const a=eo(lt/.6),b=eo((lt-0.9)/.6);
+  g+=T(540,300,'でもそれ',96,'#fff')+T(540,440,'ショートのせい？',100,Y);
+  g+=`<g transform="translate(540,900)"><rect x="-430" y="-70" width="300" height="140" rx="20" fill="#f4efe2"/><rect x="130" y="-70" width="300" height="140" rx="20" fill="#f4efe2"/></g>`;
+  g+=T(260,925,'ショート',62,'#222',{sw:0})+T(820,925,'成績が下がる',46,'#222',{sw:0});
+  g+=`<path d="M420,860 L${420+240*a},860" stroke="${RED}" stroke-width="16"/><path d="M660,960 L${660-240*b},960" stroke="${Y}" stroke-width="16" opacity="${b}"/>`;
+  g+=`<polygon points="${420+240*a},838 ${450+240*a},860 ${420+240*a},882" fill="${RED}"/><polygon points="${660-240*b},938 ${630-240*b},960 ${660-240*b},982" fill="${Y}" opacity="${b}"/>`;
+  if(lt>1.4) g+=`<g transform="translate(540,1350) scale(${pop((lt-1.4)/.4)})">`+T(0,0,'とは限らない',130,RED)+'</g>';
+ } else if(t<S[3]){const lt=t-S[2];const n=Math.round(9*eo((lt-2.6)/1.4));
+  g+=T(540,230,'スマホのネットを',84,'#fff')+T(540,360,'2週間止めたら',110,Y);
+  for(let i=0;i<10;i++){const x=150+(i%5)*195,y=820+Math.floor(i/5)*330;g+=man(x,y,2.4,i<n?'#4fc97f':'#55555f');}
+  if(lt>4.0) g+=`<g transform="translate(540,1540) scale(${pop((lt-4.0)/.4)})">`+T(0,0,'10人中9人',140,'#4fc97f')+T(0,140,'何かしら良くなった',70,'#fff')+'</g>';
+  g+=T(540,1810,'Castelo ほか（2025, PNAS Nexus）467人の実験',32,'#999',{sw:0});
+ } else {const lt=t-S[3];const k=Math.round(14*eo(lt/2.0));
+  g+=T(540,300,'あなたは',96,'#fff');
+  for(let i=0;i<14;i++){const x=175+(i%7)*122,y=680+Math.floor(i/7)*150;g+=`<rect x="${x-52}" y="${y-60}" width="104" height="120" rx="10" fill="#f4efe2"/>`+T(x,y-22,String(i+1),30,'#888',{sw:0})+(i<k?T(x,y+38,'○',60,'#4fc97f',{sw:0}):'');}
+  if(lt>0.6) g+=`<g transform="translate(540,1350) scale(${pop((lt-.6)/.4)})">`+T(0,0,'2週間',150,Y)+T(0,170,'やめられる？',120,'#fff')+'</g>';
+ }
+ g += T(540, 1880, '世界のネタバレ', 40, '#888', { sw: 0 });
+ return g;}
+window.FRAME = (t) => { const s = document.getElementById('s'); let html = `<rect width="1080" height="1920" fill="#121018"/>` + scene(Math.min(t, END - .001));
+  if (t > END) { const a = cl((t - END) / LOOP); html += `<g opacity="${a.toFixed(3)}"><rect width="1080" height="1920" fill="#121018"/>${scene(0.001)}</g>`; }
+  s.innerHTML = html; };
+window.TOTAL = TOTAL; window.STARTS = S;
+</script></body></html>
