@@ -1,0 +1,50 @@
+<html><head><meta charset="utf-8"><style>
+body{margin:0;width:1080px;height:1920px;background:#141826;font-family:'Noto Sans CJK JP';font-weight:900;color:#fff;overflow:hidden}
+svg{position:absolute;left:0;top:0}
+</style></head><body><svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const D=[6.37,4.92,4.94,2.47],G=0.35;const S=[0.1];for(let k=1;k<4;k++)S.push(S[k-1]+D[k-1]+G);
+const END=S[3]+D[3]+0.5, LOOP=0.45, TOTAL=END+LOOP;
+const cl=(x)=>Math.max(0,Math.min(1,x)), eo=(x)=>1-Math.pow(1-cl(x),3), io=(x)=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}, pop=(x)=>{x=cl(x);return x<.7?eo(x/.7)*1.12:1.12-.12*eo((x-.7)/.3);};
+const T=(x,y,s,size,col='#fff',o={})=>`<text x="${x}" y="${y}" font-size="${size}" fill="${col}" text-anchor="${o.a||'middle'}" font-family="${o.serif?'Noto Serif CJK JP':'Noto Sans CJK JP'}" font-weight="900" stroke="#000" stroke-width="${o.sw??size*.12}" paint-order="stroke" opacity="${o.op??1}">${s}</text>`;
+const Y='#ffd25a',BL='#4f8fdc',PK='#ec7aa4',GR='#8d919a',RED='#ff5a4e',CR='#f6efe2';
+const fmt=(v)=>Math.round(v).toLocaleString('ja-JP');
+function book(x,y,s,c,bal,o={}){const empty=o.empty;return `<g transform="translate(${x},${y}) scale(${s}) rotate(${o.rot||0})"><rect x="-180" y="-125" width="360" height="250" rx="16" fill="${empty?'#8d919a':c}"/><rect x="-180" y="-100" width="360" height="7" fill="${empty?'#c2c5cc':'#d9b35a'}"/>`+T(-150,-38,'普通預金通帳',44,empty?'#eee':'#fff3d6',{a:'start',sw:0,serif:true})+(o.name?T(-150,10,o.name,34,'#fff',{a:'start',sw:0}):'')+`<rect x="-160" y="30" width="320" height="76" rx="10" fill="#fff"/>`+T(-140,80,'残高',26,'#777',{a:'start',sw:0})+T(145,86,bal,o.fs||50,(bal==='0円')?RED:'#1f1b24',{a:'end',sw:0})+'</g>';}
+const bgc=(t)=>t<S[1]?'#1f2b45':t<S[2]?'#3a2a3f':t<S[3]?'#1d3b33':'#3b3222';
+function scene(t){let g=`<rect width="1080" height="1920" fill="${bgc(t)}"/>`;
+ g+=`<rect width="1080" height="1920" fill="url(#rg)"/>`;
+ for(let k=0;k<22;k++){const r=Math.abs(Math.sin(k*91.7))%1,q=Math.abs(Math.sin(k*13.3))%1;g+=`<circle cx="${(r*1080+t*30*(0.4+q))%1120-20}" cy="${(q*1900+Math.sin(t+k)*20)%1920}" r="${4+q*8}" fill="none" stroke="rgba(255,214,110,.14)" stroke-width="3"/>`;}
+ if(t<S[1]){const lt=t;const m=io((lt-3.1)/0.9);const v=2683-(2683-1400)*m;const z=1+0.04*Math.sin(lt*5)*(1-m);
+  g+=T(540,330,m<0.5?'60代の貯蓄の平均':'ちょうど真ん中の家',84,'#fff');
+  g+=`<g transform="translate(540,640) scale(${z})">`+T(0,0,fmt(v),250,m>0.95?'#fff':Y,{serif:true,sw:28})+T(0,150,'万円',110,m>0.95?'#fff':Y,{sw:14})+'</g>';
+  // 2本の棒
+  const base=1330, H=420, a=eo((lt-0.3)/0.8), b=eo((lt-3.4)/0.8);
+  g+=`<rect x="200" y="${base-H*a}" width="260" height="${H*a}" rx="14" fill="${GR}"/>`+T(330,base-H*a-24,'2683万',62,'#fff',{op:a})+T(330,base+70,'平均',52,CR,{sw:0});
+  g+=`<rect x="620" y="${base-H*1400/2683*b}" width="260" height="${H*1400/2683*b}" rx="14" fill="${Y}"/>`+T(750,base-H*1400/2683*b-24,'1400万',62,'#fff',{op:b})+T(750,base+70,'真ん中',52,CR,{sw:0,op:cl(lt-3.2)});
+  g+=`<rect x="160" y="${base}" width="760" height="8" fill="rgba(255,255,255,.6)"/>`;
+  g+=T(540,1460,'金融経済教育推進機構「家計の金融行動に関する世論調査2025」',26,'#9aa0aa',{sw:0});
+ } else if(t<S[2]){const lt=t-S[1];
+  g+=T(540,300,'ひとり暮らしの60代',76,'#fff')+T(540,400,'真ん中の貯蓄',60,'#ddd');
+  g+=`<g transform="translate(540,640) scale(${pop((lt-0.2)/.4)})">`+T(0,0,'300万円',190,Y,{serif:true,sw:24})+'</g>';
+  const zero=[1,3,8];for(let i=0;i<9;i++){const r=Math.floor(i/3),c=i%3;const e=zero.includes(i)&&lt>2.6+zero.indexOf(i)*0.25;
+   g+=book(220+c*320,810+r*180,0.7*pop((lt-0.4-i*0.08)/.4),PK,e?'0円':'？',{empty:e,rot:e?-5:0});}
+  if(lt>2.4)g+=`<g transform="translate(540,1395) scale(${pop((lt-2.4)/.4)})"><rect x="-440" y="-105" width="880" height="150" rx="26" fill="rgba(10,10,14,.78)"/>`+T(0,10,'3人に1人は 0円',100,RED)+'</g>';
+ } else if(t<S[3]){const lt=t-S[2];const k=io((lt-0.8)/3.4);const bal=300*(1-k);const age=65+6.9*k;
+  g+=T(540,300,'老後の赤字',80,'#fff');
+  g+=`<g transform="translate(540,430) scale(${pop((lt-0.1)/.4)})">`+T(0,0,'毎月 −3.6万円',120,'#ffb3ab')+'</g>';
+  g+=book(540,760,1.9*pop((lt-0.2)/.4),PK,k>=1?'0円':fmt(bal)+'万円',{empty:k>=1,name:'ひとり暮らし',fs:56});
+  // コインが落ちる
+  for(let j=0;j<6;j++){const p=((lt*1.2+j/6)%1);if(lt>0.8&&k<1)g+=`<circle cx="${430+j*45}" cy="${1010+p*220}" r="22" fill="#d9b35a" stroke="#8a6a20" stroke-width="4" opacity="${1-p}"/>`;}
+  if(k<1)g+=T(540,1330,`${Math.floor(age)}歳`,170,'#fff',{serif:true,sw:20});
+  else g+=`<g transform="translate(540,1320) scale(${pop((lt-4.2)/.4)})">`+T(0,0,'71歳で0円',150,RED,{serif:true})+'</g>';
+ } else {const lt=t-S[3];
+  g+=T(540,330,'あなたの通帳は',96,'#fff');
+  g+=book(540,760,2.0*pop((lt-0.1)/.4),'#8a6aa8','？？？',{name:'あなた',fs:56,rot:Math.sin(lt*3)*2});
+  g+=`<g transform="translate(540,1250) scale(${pop((lt-0.7)/.4)})">`+T(0,0,'何歳で 0円？',140,Y)+'</g>';
+ }
+ return g;}
+window.FRAME=(t)=>{const s=document.getElementById('s');const defs='<defs><radialGradient id="rg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(0,0,0,.45)"/></radialGradient></defs>';let html=defs+scene(Math.min(t,END-.001));
+  if(t>END){const a=cl((t-END)/LOOP);html+=`<g opacity="${a.toFixed(3)}">${scene(0.001)}</g>`;}
+  s.innerHTML=html;};
+window.TOTAL=TOTAL;window.STARTS=S;
+</script></body></html>
