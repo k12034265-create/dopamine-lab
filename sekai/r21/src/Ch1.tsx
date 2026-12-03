@@ -69,7 +69,7 @@ export const Ch1:React.FC=()=>{const {fps}=useVideoConfig();const F=useCurrentFr
     {si===37&&sf>36&&<O.BigNum t={sf-36} y={150} size={100} text="当たりは B" c="#ffcf4a"/>}
     {si===38&&<O.BigNum t={sf-20} y={170} size={100} text="今度は、全部が当たり" c="#ffffff"/>}
     {si===39&&sf>60&&<O.BigNum t={sf-60} y={170} size={92} text="分かっているご褒美＝ニュースじゃない" c="#ffffff"/>}
-    {si>=40&&si<=43&&<O.HudAccount title="見たショート" amount={`${n}本目`} x={1440}/>}
+    {si>=40&&si<=43&&<O.HudAccount title="スワイプ回数" amount={`${n}回`} x={1440}/>}
     {belt&&<O.BigNum t={sf-30} y={170} size={96} text="次の箱は、あなた専用" c="#ffffff"/>}
     {slot&&<><O.BigNum t={sf-10} y={150} size={110} text="ポケットに入るスロット" c="#ffffff"/>{sf>70&&<Stamp sf={sf-70}/>}</>}
     {town&&<O.BigNum t={sf-40} y={160} size={84} text="犯人＝「当たるかも」が続くこと" c="#ffcf4a"/>}

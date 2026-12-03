@@ -81,7 +81,7 @@ export const Ep21:React.FC=()=>{const {fps}=useVideoConfig();const F=useCurrentF
     {si===6&&<O.BigNum t={sf} y={660} size={200} text="何本？" sub="※診断ではありません"/>}
     {si===7&&<><O.BigNum t={sf} y={400} size={240} text="約5時間" sub="10〜17歳・平日1日の平均"/><Src t="こども家庭庁「令和6年度 青少年のインターネット利用環境実態調査」（勉強などの利用も含む）"/></>}
     {si===9&&<O.DefCard t={sf-10} y={620} word="ドーパミン" en="DOPAMINE" body="「楽しい」より「もっと欲しい」をつくる脳の物質"/>}
-    {partB&&si>=10&&<>{si!==13&&<O.HudAccount title="見たショート" amount={`${n}本目`} x={1440}/>}<O.HudGauge v={v} top="満足度" x={1800} y={190} h={520}/></>}
+    {partB&&si>=10&&<>{si!==13&&<O.HudAccount title="町の実験：見た本数" amount={`${n}本目`} x={1440}/>}<O.HudGauge v={v} top="満足度" x={1800} y={190} h={520}/></>}
     {si===10&&<O.BigNum t={sf-20} y={830} size={84} text="丸い窓＝受け取り口" c="#ffffff"/>}
     {si===11&&<O.BigNum t={sf-40} y={830} size={84} text="受け取り口を閉める" c="#ffffff"/>}
     {si===12&&<O.BigNum t={sf-20} y={420} size={190} text="もっと、もっと" c="#ffcf4a"/>}
