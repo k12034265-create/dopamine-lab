@@ -1,0 +1,6 @@
+import {renderStill,selectComposition,openBrowser} from '@remotion/renderer';
+const [bd,out,frames]=process.argv.slice(2);const ex='/usr/bin/google-chrome';
+const browser=await openBrowser('chrome',{browserExecutable:ex,chromiumOptions:{gl:'swangle'}});
+const comp=await selectComposition({serveUrl:bd,id:'Ep23P',puppeteerInstance:browser,browserExecutable:ex});
+for(const fr of frames.split(',').map(Number)){await renderStill({composition:comp,serveUrl:bd,frame:fr,output:`${out}/s${String(fr).padStart(4,'0')}.jpg`,imageFormat:'jpeg',jpegQuality:80,puppeteerInstance:browser,browserExecutable:ex,chromiumOptions:{gl:'swangle'}});console.log('ok',fr);}
+await browser.close({silent:true});
