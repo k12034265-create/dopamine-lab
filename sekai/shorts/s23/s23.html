@@ -1,0 +1,49 @@
+<html><head><meta charset="utf-8"><style>
+body{margin:0;width:1080px;height:1920px;background:#141826;font-family:'Noto Sans CJK JP';font-weight:900;color:#fff;overflow:hidden}
+svg{position:absolute;left:0;top:0}
+</style></head><body><svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const S=[0.15,5.75,10.36,14.57], END=17.6, LOOP=0.45, TOTAL=END+LOOP;
+const cl=(x)=>Math.max(0,Math.min(1,x)), eo=(x)=>1-Math.pow(1-cl(x),3), pop=(x)=>{x=cl(x);return x<.7?eo(x/.7)*1.12:1.12-.12*eo((x-.7)/.3);};
+const T=(x,y,s,size,col='#fff',o={})=>`<text x="${x}" y="${y}" font-size="${size}" fill="${col}" text-anchor="${o.a||'middle'}" font-family="${o.serif?'Noto Serif CJK JP':'Noto Sans CJK JP'}" font-weight="900" stroke="#000" stroke-width="${o.sw??size*.12}" paint-order="stroke" opacity="${o.op??1}">${s}</text>`;
+const Y='#ffd25a',BL='#4f8fdc',PK='#ec7aa4',GR='#8d919a',RED='#ff5a4e';
+const man=(x,y,s,c,fem)=>`<g transform="translate(${x},${y}) scale(${s})" fill="${c}"><circle cx="0" cy="-62" r="15"/>${fem?'<path d="M0,-46 C-12,-46 -14,-38 -16,-28 L-21,-4 L-8,-4 L-8,26 L-2,26 L-2,-2 L2,-2 L2,26 L8,26 L8,-4 L21,-4 L16,-28 C14,-38 12,-46 0,-46Z"/>':'<rect x="-16" y="-44" width="32" height="40" rx="10"/><rect x="-14" y="-8" width="11" height="34" rx="5"/><rect x="3" y="-8" width="11" height="34" rx="5"/>'}</g>`;
+const bgc=(t)=>t<S[1]?'#1f2a48':t<S[2]?'#2e2342':t<S[3]?'#173a44':'#3a2230';
+function train(x,y){let g=`<g transform="translate(${x},${y})"><rect x="0" y="-210" width="900" height="200" rx="26" fill="#d9dce3"/><rect x="0" y="-60" width="900" height="16" fill="${PK}"/><rect x="0" y="-42" width="900" height="12" fill="${BL}"/>`;for(let i=0;i<5;i++)g+=`<rect x="${40+i*170}" y="-180" width="120" height="90" rx="10" fill="#ffe9b8"/>`;return g+'</g>';}
+function scene(t){let g=`<rect width="1080" height="1920" fill="${bgc(t)}"/>`;
+ // 背景の漂う粒
+ for(let k=0;k<22;k++){const r=Math.abs(Math.sin(k*91.7))%1,q=Math.abs(Math.sin(k*13.3))%1;g+=`<circle cx="${(r*1080+t*30*(0.4+q))%1120-20}" cy="${(q*1900+Math.sin(t+k)*20)%1920}" r="${3+q*6}" fill="rgba(255,255,255,.08)"/>`;}
+ if(t<S[1]){const lt=t;const z=1+0.05*Math.sin(lt*4)+0.08*(1-eo(lt/0.5));const v='20.3';
+  g+=T(540,330,'初体験の平均年齢',86,'#fff');
+  g+=`<g transform="translate(540,720) scale(${z})">`+T(0,0,v,330,Y,{serif:true,sw:30})+T(0,150,'歳',120,Y,{sw:14})+'</g>';
+  const a=pop((lt-2.4)/.4),b=pop((lt-3.0)/.4);
+  g+=`<g transform="translate(290,1150) scale(${a})"><rect x="-200" y="-120" width="400" height="230" rx="22" fill="#f6efe2"/>`+T(0,-60,'2013年',52,'#7a6a4a',{sw:0})+T(0,60,'20.3歳',96,'#1f1b24',{sw:0,serif:true})+'</g>';
+  g+=`<g transform="translate(790,1150) scale(${b})"><rect x="-200" y="-120" width="400" height="230" rx="22" fill="#f6efe2"/>`+T(0,-60,'2018年',52,'#5c4a7a',{sw:0})+T(0,60,'20.3歳',96,'#1f1b24',{sw:0,serif:true})+'</g>';
+  if(lt>3.2)g+=`<g transform="translate(540,1180) scale(${pop((lt-3.2)/.4)})">`+T(0,0,'＝',110,Y)+'</g>';
+  g+=T(540,1320,'相模ゴム工業「ニッポンのセックス」2013・2018',30,'#9aa0aa',{sw:0});
+ } else if(t<S[2]){const lt=t-S[1];const n=Math.round(10*eo((lt-0.9)/1.6));
+  g+=T(540,250,'独身の若者',90,'#fff')+T(540,360,'まだ経験していない人は？',64,'#ddd');
+  const ord=[19,3,11,7,15,0,13,5,17,9];for(let i=0;i<20;i++){const r=Math.floor(i/5),c=i%5;const grey=ord.slice(0,n).includes(i);g+=`<g opacity="${cl((lt-r*0.08)/0.3)}">`+man(180+c*180,640+r*200,1.8,grey?GR:(i%2?PK:BL),i%2===1)+'</g>';}
+  if(lt>2.4)g+=`<g transform="translate(540,1395) scale(${pop((lt-2.4)/.4)})"><rect x="-430" y="-120" width="860" height="170" rx="26" fill="rgba(10,10,14,.75)"/>`+T(0,10,'ほぼ半分が「まだ」',100,'#e3e6ee')+'</g>';
+  g+=T(540,1320-0,'',10);
+ } else if(t<S[3]){const lt=t-S[2];const tx=-40+eo((lt-2.0)/1.6)*1200;
+  g+=T(540,250,'平均は',90,'#fff')+T(540,380,'乗った人だけ',120,Y);
+  g+=`<rect x="0" y="1060" width="1080" height="40" fill="#4a4652"/><rect x="0" y="1060" width="1080" height="10" fill="${Y}"/>`;
+  g+=train(tx,1040);
+  const board=[0,2,3,5,7];const P=[0,1,2,3,4,5,6,7,8];
+  P.forEach((k)=>{const x=110+k*108;const on=board.includes(k);const go=cl((lt-0.4-k*0.08)/0.6);if(on&&lt>2.0)return;g+=`<g transform="translate(0,${on?-go*40:0})" opacity="${on?1-go*0.4:1}">`+man(x,1150,1.9,on?(k%2?PK:BL):GR,k%2===1)+'</g>';
+   if(on&&lt<2.0)g+=`<g transform="translate(${x},${880-go*30}) scale(${pop((lt-0.2-k*0.1)/.4)})"><rect x="-56" y="-44" width="112" height="64" rx="12" fill="${k%2?PK:BL}"/>`+T(0,6,[18,20,19,21,20][board.indexOf(k)]+'歳',38,'#fff',{sw:0})+'</g>';});
+  if(lt>2.4)g+=`<g transform="translate(540,1395) scale(${pop((lt-2.4)/.4)})"><rect x="-440" y="-120" width="880" height="170" rx="26" fill="rgba(10,10,14,.75)"/>`+T(0,10,'の年齢で計算',100,'#fff')+'</g>';
+ } else {const lt=t-S[3];
+  g+=`<rect x="0" y="1060" width="1080" height="40" fill="#4a4652"/><rect x="0" y="1060" width="1080" height="10" fill="${Y}"/>`;
+  [1,4,6,8].forEach((k,j)=>{const x=150+j*260;g+=man(x,1150,2.6,GR,k%2===1);g+=`<g transform="translate(${x},${760}) scale(${pop((lt-0.2-j*0.15)/.4)})">`+T(0,0,'？',150,Y)+'</g>';});
+  g+=T(540,300,'ホームに残った人は',84,'#fff');
+  g+=`<g transform="translate(540,470) scale(${pop((lt-0.6)/.4)})">`+T(0,0,'数えられない',130,RED)+'</g>';
+  g+=T(540,1320,'出生動向基本調査 2025（独身18〜34歳）',30,'#9aa0aa',{sw:0});
+ }
+ return g;}
+window.FRAME=(t)=>{const s=document.getElementById('s');let html=scene(Math.min(t,END-.001));
+  if(t>END){const a=cl((t-END)/LOOP);html+=`<g opacity="${a.toFixed(3)}">${scene(0.001)}</g>`;}
+  s.innerHTML=html;};
+window.TOTAL=TOTAL;window.STARTS=S;
+</script></body></html>

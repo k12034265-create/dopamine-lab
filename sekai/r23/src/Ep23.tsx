@@ -4,78 +4,79 @@ import React from 'react';
 import {AbsoluteFill,useCurrentFrame,interpolate,Easing} from 'remotion';
 import * as K from './DKit';
 import * as K2 from './DKit2';
-import tl from './tl.json';
+import tl from './tlF.json';
+import {S2,BG2,IS3D} from './S2';
 import JP from './jp.json';
 
-const T:any=tl;
+export const T:any=tl;
 export const FPS=30;
 export const START:number[]=T.map((_:any,i:number)=>T.slice(0,i).reduce((a:number,x:any)=>a+x.frames,0));
 export const TOTAL:number=T.reduce((a:number,x:any)=>a+x.frames,0);
 
-const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
-const SERIF='"Noto Serif CJK JP","Hiragino Mincho ProN",serif';
-const BLUE='#4f8fdc', PINK='#ec7aa4', GRAY='#8b8f99', RED='#ff5a4e', YEL='#ffd25a', CREAM='#f6efe2';
-const cl=(f:number,a:number,b:number,x=0,y=1)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
-const io=(f:number,a:number,b:number,x=0,y=1)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
-const pop=(f:number,at:number)=>interpolate(f,[at,at+7,at+12],[0,1.12,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+export const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
+export const SERIF='"Noto Serif CJK JP","Hiragino Mincho ProN",serif';
+export const BLUE='#4f8fdc', PINK='#ec7aa4', GRAY='#8b8f99', RED='#ff5a4e', YEL='#ffd25a', CREAM='#f6efe2';
+export const cl=(f:number,a:number,b:number,x=0,y=1)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
+export const io=(f:number,a:number,b:number,x=0,y=1)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
+export const pop=(f:number,at:number)=>interpolate(f,[at,at+7,at+12],[0,1.12,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
 // i番目のシーンの k文目が始まるフレーム
-const subAt=(i:number,k:number)=>Math.round((T[i].subs[Math.min(k,T[i].subs.length-1)]?.[0]??0)*FPS);
-const big:any={fontFamily:SERIF,fontWeight:900,color:'#fff',WebkitTextStroke:'12px #15131a',paintOrder:'stroke fill',textShadow:'0 8px 0 rgba(0,0,0,.25)'};
-const lab:any={fontFamily:SANS,fontWeight:900,color:'#fff',WebkitTextStroke:'7px #15131a',paintOrder:'stroke fill'};
+export const subAt=(i:number,k:number)=>Math.round((T[i].subs[Math.min(k,T[i].subs.length-1)]?.[0]??0)*FPS);
+export const big:any={fontFamily:SERIF,fontWeight:900,color:'#fff',WebkitTextStroke:'12px #15131a',paintOrder:'stroke fill',textShadow:'0 8px 0 rgba(0,0,0,.25)'};
+export const lab:any={fontFamily:SANS,fontWeight:900,color:'#fff',WebkitTextStroke:'7px #15131a',paintOrder:'stroke fill'};
 
 // ---------- 背景：シーンごとに色を変え、常にゆっくり動かす ----------
 const BG=['#203052','#33264a','#173a44','#4a1f26','#262b36','#e7d6bd','#e7d6bd','#e7d6bd','#1c2d44','#35274a','#164036','#203052','#33264a'];
-const Back:React.FC<{c:string;f:number;seed:number}>=({c,f,seed})=>{
+export const Back:React.FC<{c:string;f:number;seed:number}>=({c,f,seed})=>{
   const cx=50+Math.sin((f+seed*40)/90)*8, cy=42+Math.cos((f+seed*30)/110)*6;
   return <AbsoluteFill style={{background:`radial-gradient(ellipse at ${cx}% ${cy}%, ${c} 0%, ${shade(c,-0.55)} 85%)`}}>
     {Array.from({length:26},(_,k)=>{const r=Math.abs(Math.sin(k*91.7+seed))%1,q=Math.abs(Math.sin(k*13.3+seed*7))%1;
       const x=(r*1920+f*(0.4+q*0.6))%1980-30,y=(q*1000+Math.sin((f+k*20)/60)*20)%1000;
       return <div key={k} style={{position:'absolute',left:x,top:y,width:4+q*8,height:4+q*8,borderRadius:'50%',background:'rgba(255,255,255,.10)'}}/>;})}
   </AbsoluteFill>;};
-function shade(hex:string,a:number){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return `rgb(${r},${g},${b})`;}
+export function shade(hex:string,a:number){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return `rgb(${r},${g},${b})`;}
 
 // ---------- ピクトグラム（普通の体型・正面） ----------
-const Pic:React.FC<any>=({x,y,h=90,c=BLUE,o=1,s=1,female=false})=><svg style={{position:'absolute',left:x-h*0.3,top:y-h,opacity:o,transform:`scale(${s})`,transformOrigin:'50% 100%'}} width={h*0.6} height={h} viewBox="0 0 60 100">
+export const Pic:React.FC<any>=({x,y,h=90,c=BLUE,o=1,s=1,female=false})=><svg style={{position:'absolute',left:x-h*0.3,top:y-h,opacity:o,transform:`scale(${s})`,transformOrigin:'50% 100%'}} width={h*0.6} height={h} viewBox="0 0 60 100">
   <circle cx="30" cy="15" r="12" fill={c}/>
   {female?<path d="M30 30 C18 30 16 38 14 48 L9 72 L22 72 L22 98 L28 98 L28 74 L32 74 L32 98 L38 98 L38 72 L51 72 L46 48 C44 38 42 30 30 30 Z" fill={c}/>
    :<path d="M16 32 Q30 28 44 32 Q49 34 49 42 L49 66 L42 66 L42 98 L33 98 L33 70 L27 70 L27 98 L18 98 L18 66 L11 66 L11 42 Q11 34 16 32 Z" fill={c}/>}
 </svg>;
 
 // ---------- 共通の重ね物 ----------
-const Sub:React.FC<{i:number;f:number}>=({i,f})=>{const t=f/FPS;const s=T[i].subs.find((x:any)=>x[0]<=t&&t<x[1]+0.15);if(!s)return null;
+export const Sub:React.FC<{i:number;f:number}>=({i,f})=>{const t=f/FPS;const s=T[i].subs.find((x:any)=>x[0]<=t&&t<x[1]+0.15);if(!s)return null;
   return <div style={{position:'absolute',left:0,right:0,bottom:0,height:132,background:'rgba(222,222,222,.94)',borderTop:'3px solid rgba(0,0,0,.12)',display:'flex',alignItems:'center',justifyContent:'center'}}>
     <div style={{fontFamily:SANS,fontWeight:900,fontSize:s[2].length>34?42:50,color:'#111',letterSpacing:1,textAlign:'center',lineHeight:1.25,padding:'0 60px'}}>{s[2].replace(/([？！])。$/,'$1')}</div></div>;};
-const Src:React.FC<{t:string;light?:boolean}>=({t,light})=><div style={{position:'absolute',left:30,bottom:146,fontFamily:SANS,fontWeight:500,fontSize:22,color:light?'rgba(30,30,30,.8)':'rgba(255,255,255,.82)',background:light?'rgba(255,255,255,.6)':'rgba(10,10,14,.5)',padding:'4px 12px',borderRadius:6}}>出典：{t}</div>;
-const Year:React.FC<{y:string;f:number;at?:number}>=({y,f,at=0})=><div style={{position:'absolute',left:34,top:30,transform:`scale(${pop(f,at)})`,transformOrigin:'0 0',fontFamily:SANS,fontWeight:900,fontSize:44,color:'#15131a',background:YEL,padding:'4px 22px',borderRadius:10,boxShadow:'0 6px 0 rgba(0,0,0,.25)'}}>{y}年</div>;
+export const Src:React.FC<{t:string;light?:boolean}>=({t,light})=><div style={{position:'absolute',left:30,bottom:146,fontFamily:SANS,fontWeight:500,fontSize:22,color:light?'rgba(30,30,30,.8)':'rgba(255,255,255,.82)',background:light?'rgba(255,255,255,.6)':'rgba(10,10,14,.5)',padding:'4px 12px',borderRadius:6}}>出典：{t}</div>;
+export const Year:React.FC<{y:string;f:number;at?:number}>=({y,f,at=0})=><div style={{position:'absolute',left:34,top:30,transform:`scale(${pop(f,at)})`,transformOrigin:'0 0',fontFamily:SANS,fontWeight:900,fontSize:44,color:'#15131a',background:YEL,padding:'4px 22px',borderRadius:10,boxShadow:'0 6px 0 rgba(0,0,0,.25)'}}>{y}年</div>;
 // 右上のHUD：集めたネタバレ
-const Hud:React.FC<{n:number;f:number;at?:number}>=({n,f,at=0})=><div style={{position:'absolute',right:34,top:30,opacity:cl(f,at,at+10),display:'flex',alignItems:'center',gap:12,background:'rgba(15,15,20,.72)',padding:'10px 18px',borderRadius:12}}>
+export const Hud:React.FC<{n:number;f:number;at?:number}>=({n,f,at=0})=><div style={{position:'absolute',right:34,top:30,opacity:cl(f,at,at+10),display:'flex',alignItems:'center',gap:12,background:'rgba(15,15,20,.72)',padding:'10px 18px',borderRadius:12}}>
   <span style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:CREAM}}>ネタバレ</span>
   {Array.from({length:5},(_,k)=><div key={k} style={{width:30,height:30,borderRadius:'50%',border:`4px solid ${YEL}`,background:k<n?YEL:'transparent'}}/>)}
   <span style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:YEL}}>{n}/5</span></div>;
 // 入り方（シーンごとに交互）
-const Enter:React.FC<{i:number;f:number;children:any}>=({i,f,children})=>{const k=cl(f,0,12);const d=['right','left','zoom','up'][i%4];
+export const Enter:React.FC<{i:number;f:number;children:any}>=({i,f,children})=>{const k=cl(f,0,12);const d=['right','left','zoom','up'][i%4];
   const tr=d==='right'?`translateX(${(1-k)*120}px)`:d==='left'?`translateX(${-(1-k)*120}px)`:d==='up'?`translateY(${(1-k)*80}px)`:`scale(${0.92+0.08*k})`;
   const z=1+0.035*(f/(T[i].frames));
   return <AbsoluteFill style={{opacity:k,transform:`${tr} scale(${z})`}}>{children}</AbsoluteFill>;};
 
 // ---------- 100人の格子 ----------
-const Grid:React.FC<{n:number;f:number;x?:number;y?:number;gap?:number;h?:number}>=({n,f,x=360,y=228,gap=64,h=56})=><>
+export const Grid:React.FC<{n:number;f:number;x?:number;y?:number;gap?:number;h?:number}>=({n,f,x=360,y=228,gap=64,h=56})=><>
   {Array.from({length:100},(_,k)=>{const r=Math.floor(k/10),c=k%10;const grey=k>=100-n;const ap=cl(f,r*1.2,r*1.2+10);
     return <Pic key={k} x={x+c*gap} y={y+r*gap+h} h={h} c={grey?'#9aa0aa':BLUE} o={ap*(grey?0.85:1)} s={0.7+0.3*ap}/>;})}
 </>;
 
 // ---------- 日本地図 ----------
-const PREF:any=JP;
-const JMap:React.FC<{hi:string[];f:number;x?:number;y?:number;s?:number;pulse?:boolean;o?:number}>=({hi,f,x=520,y=40,s=1.05,pulse=true,o=1})=>{
+export const PREF:any=JP;
+export const JMap:React.FC<{hi:string[];f:number;x?:number;y?:number;s?:number;pulse?:boolean;o?:number}>=({hi,f,x=520,y=40,s=1.05,pulse=true,o=1})=>{
   const pk=pulse?0.55+0.45*Math.sin(f/7):1;
   return <svg style={{position:'absolute',left:x,top:y,opacity:o}} width={830*s} height={830*s} viewBox="60 30 830 830">
     {Object.keys(PREF).map(k=><path key={k} d={PREF[k]} fill={hi.includes(k)?`rgba(255,90,78,${0.45+0.5*pk})`:'#efe6d6'} stroke="#5b5348" strokeWidth={0.8}/>)}
   </svg>;};
 
 // ---------- 3D：駅のホーム ----------
-const AGES=[18,19,20,21,22,19,23,20];           // 乗った8人の年齢（平均20.25→20.3）
-const PEOPLE=Array.from({length:16},(_,k)=>({x:-5.6+k*0.75,z:k%2?0.25:0.75,m:k%3!==1,board:[1,2,4,6,8,10,11,13].indexOf(k)}));
-const Platform:React.FC<{ph:number;f:number;n:number}>=({ph,f,n})=>{
+export const AGES=[18,19,20,21,22,19,23,20];           // 乗った8人の年齢（平均20.25→20.3）
+export const PEOPLE=Array.from({length:16},(_,k)=>({x:-5.6+k*0.75,z:k%2?0.25:0.75,m:k%3!==1,board:[1,2,4,6,8,10,11,13].indexOf(k)}));
+export const Platform:React.FC<{ph:number;f:number;n:number}>=({ph,f,n})=>{
   // ph: 5=到着 6=乗車 7=発車
   const trainX=ph===5?io(f,0,80,-34,6.5):ph===6?6.5:io(f,10,100,6.5,44);
   const cam=ph===5?K.camMix([3.5,4.6,11.5],[1.5,4.2,10.2],f/n):ph===6?K.camMix([1.5,4.2,10.2],[0.5,3.8,9.4],f/n):K.camMix([0.5,3.8,9.4],[-1.0,4.4,10.6],f/n);
@@ -92,7 +93,7 @@ const Platform:React.FC<{ph:number;f:number;n:number}>=({ph,f,n})=>{
   </K.DStage>;};
 
 // 乗った人の年齢ボード（2D）
-const AgeBoard:React.FC<{f:number;ph:number}>=({f,ph})=>{const shown=ph===6?Math.floor(cl(f,16,16+8*16,0,8)):8;const avg=ph===7||shown>=8;
+export const AgeBoard:React.FC<{f:number;ph:number}>=({f,ph})=>{const shown=ph===6?Math.floor(cl(f,16,16+8*16,0,8)):8;const avg=ph===7||shown>=8;
   return <div style={{position:'absolute',left:40,top:120,width:420,background:'rgba(255,253,246,.95)',borderRadius:16,boxShadow:'0 10px 0 rgba(0,0,0,.18)',padding:'18px 22px',fontFamily:SANS}}>
     <div style={{fontWeight:900,fontSize:32,color:'#2a2630',marginBottom:10}}>乗った人の年齢</div>
     <div style={{display:'flex',flexWrap:'wrap',gap:10}}>{AGES.slice(0,shown).map((a,k)=><div key={k} style={{fontWeight:900,fontSize:34,color:'#fff',background:k%3===1?PINK:BLUE,borderRadius:10,padding:'2px 14px'}}>{a}歳</div>)}</div>
@@ -189,11 +190,11 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;
       <div style={{fontFamily:SANS,fontWeight:700,fontSize:30,color:'#555',padding:'0 30px'}}>{d[1]}</div></div>;})}
     <div style={{position:'absolute',left:0,right:0,top:300,textAlign:'center',opacity:cl(f,n-82,n-66),transform:`scale(${0.9+0.1*out})`}}>
       <div style={{...big,fontSize:150,lineHeight:1.25}}>初体験の年齢を、</div><div style={{...big,fontSize:190,color:RED,lineHeight:1.2}}>ネタバレ</div></div></>;}
-  }return null;};
+  }return <S2 i={i} f={f}/>;};
 
 export const Ep23:React.FC=()=>{const F=useCurrentFrame();let i=0;while(i<T.length-1&&F>=START[i+1])i++;const f=F-START[i];
   return <AbsoluteFill style={{background:'#111'}}>
-    {i<5||i>7?<Back c={BG[i]} f={F} seed={i}/>:null}
+    {(i<5||i>7)&&!IS3D(i)?<Back c={i<13?BG[i]:BG2(i)} f={F} seed={i}/>:null}
     <Enter i={i} f={f}><Scene i={i} f={f}/></Enter>
     <Sub i={i} f={f}/>
   </AbsoluteFill>;};

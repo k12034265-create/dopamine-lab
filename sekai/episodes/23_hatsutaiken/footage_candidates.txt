@@ -1,0 +1,13 @@
+V1|videos/8196806/pexels-photo-8196806.jpeg|動画 2:58頃「1974年、男子大学生は23%」
+V2|videos/16911257/japan-jr-line-notice-board-tau-di-n-16911257.jpeg|動画「時刻表は眺めているのに、電車には乗らない」
+V3|videos/33015661/-33015661.jpeg|動画「一番早いのは沖縄県 19.69歳」
+V4|videos/17431600/crowded-crowds-deer-japan-17431600.jpeg|動画「47位、奈良県」
+V5|videos/6574285/busy-crossing-crowded-japan-6574285.jpeg|動画「46位が、東京都」
+V6|videos/8199328/pexels-photo-8199328.jpeg|動画「学生でいる期間が長いほど…」
+V7|videos/10422116/cash-money-money---10422116.jpeg|動画「データは財布の中身まで見ていた」
+V8|videos/31989904/alone-time-asia-asia-city-asian-31989904.jpeg|動画「今はそれも1つの選び方に」
+P1|photos/40337828/pexels-photo-40337828.jpeg|写真「ここに駅のホームがある」(3Dの前)
+P2|photos/27254929/pexels-photo-27254929.jpeg|写真「恋人がいる 男19.6% 女27.8%」
+P3|photos/5220011/pexels-photo-5220011.jpeg|写真 沖縄の章（赤瓦の家）
+P4|photos/13598678/pexels-photo-13598678.jpeg|写真 東京の章（浅草）
+P5|photos/7490461/pexels-photo-7490461.jpeg|写真「恋人はいない、欲しくもない」
