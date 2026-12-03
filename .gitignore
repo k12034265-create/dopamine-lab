@@ -2,3 +2,8 @@ sekai/episodes/*/work/
 __pycache__/
 node_modules/
 sekai/episodes/*/vid/
+sekai/r23/public/ft/
+sekai/shorts/s23/*.wav
+sekai/shorts/s23/*.mp4
+sekai/shorts/s23/*.jpg
+sekai/shorts/s23/r.log
