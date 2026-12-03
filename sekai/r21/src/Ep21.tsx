@@ -14,18 +14,19 @@ const D=K.D;
 
 // ---------- 子ども部屋（自分チェック） ----------
 const TAGS=['倍速','気づけば30分','そわそわ','通知','たいくつ'];
-const Room:React.FC<{F:number;si:number;sf:number}>=({F,si,sf})=>{
+export const Room:React.FC<any>=({F,si,sf,zoomV,phone=true,book=false,face,mood,marks=false})=>{
   const shown=si<=0?0:Math.min(5,si);const hi=si>=1&&si<=5?si-1:-1;
   const near=si>=1&&si<=6;
-  const cam0=[-0.2,3.0,8.6],cam1=[0.9,2.6,3.2];const zoom=si>=1&&si<=6?(si===1?cl(sf,0,25,0,1):1):si===7?1-cl(sf,0,30,0,1):0;const k=0;
+  const cam0=[-0.2,3.0,8.6],cam1=[0.9,2.6,3.2];const zoom=zoomV!==undefined?zoomV:si>=1&&si<=6?(si===1?cl(sf,0,25,0,1):1):si===7?1-cl(sf,0,30,0,1):0;const k=0;
   const cam=[cam0[0]+(cam1[0]-cam0[0])*Math.max(zoom,k*0.15),cam0[1]+(cam1[1]-cam0[1])*Math.max(zoom,k*0.15),cam0[2]+(cam1[2]-cam0[2])*Math.max(zoom,k*0.15)];
-  return <K.DStage cam={cam} look={[0.85,1.75,-3.4+ (1-Math.max(zoom,0))*1.6]} fov={34} tilt={0} sun={[-6,12,8]}>
+  return <K.DStage cam={cam} look={[0.85,1.75,-3.4+ (1-Math.max(zoom,0))*1.6]} fov={34} tilt={0} sun={[-6,12,8]} mood={mood??'day'}>
     <K.RoomShell w={11} d={8} h={4.2} wallL="#f3dfe6" wallB="#e6eef6" win={[-0.5,3.5]}/>
     <K.Bed p={[-3.6,0,-1.6]} rot={0.0} c="#c9dcf0"/>
     <K.Desk p={[3.3,0,-2.9]} w={1.8}/><K.Chair p={[3.2,0,-2.05]} rot={Math.PI}/>
     <K.Laptop p={[3.5,0.8,-3.0]} s={0.8}/>
-    <K.Doll p={[-3.62,0.06,-1.25]} rot={0.25} s={0.95} kind="m" body="#7fb3e6" sit base={false} armR={1.3} face={si>=6?'sad':'normal'}/>
-    <K.Phone p={[-3.45,1.02,-0.82]} s={0.13} rx={-0.6} rot={0.25} screen=" " bg="#ffd8e6"/>
+    <K.Doll p={[-3.62,0.06,-1.25]} rot={0.25} s={0.95} kind="m" body="#7fb3e6" sit base={false} armR={1.3} face={face??(si>=6?'sad':'normal')}/>
+    {phone&&<K.Phone p={[-3.45,1.02,-0.82]} s={0.13} rx={-0.6} rot={0.25} screen=" " bg="#ffd8e6"/>}
+    {book&&<group position={[-3.45,1.0,-0.85]} rotation={[-0.7,0.25,0]}><K.B s={[0.42,0.3,0.02]} c="#e85d6b" rad={0.01}/><K.B p={[0,0,0.012]} s={[0.4,0.28,0.01]} c="#fffaf0" rad={0}/></group>}
     <K.Rug p={[-0.6,0.005,0.6]} s={[3.4,2.4]} c="#f2c9b0"/>
     <V.TagBoard p={[0.9,0.35,-3.75]} s={0.95} items={TAGS} shown={shown} hi={hi} title="今日のチェック"/>
   </K.DStage>;};
@@ -34,8 +35,8 @@ const Room:React.FC<{F:number;si:number;sf:number}>=({F,si,sf})=>{
 const HOUSES=Array.from({length:10},(_,i)=>{const a=-Math.PI*0.95+i/9*Math.PI*1.9;return {a,x:Math.sin(a)*4.3,z:Math.cos(a)*3.1-0.2,c:K.PAST[i%K.PAST.length]};});
 // 閉まった窓の数（実験の時間 t 秒）
 const closedAt=(t:number,t11:number)=>Math.round(cl(t,t11+1,t11+6,0,7));
-export const Town:React.FC<{t:number;si:number;sf:number;t11:number;T10:number}>=({t,si,sf,t11,T10})=>{
-  const closed=closedAt(t,t11);
+export const Town:React.FC<any>=({t,si,sf,t11,T10,closedN})=>{
+  const closed=closedN!==undefined?closedN:closedAt(t,t11);
   // 玉：0.55秒ごとに1個（後半は0.25秒ごと）。行き先の家はローテーション
   const balls=useMemo(()=>{const L:any[]=[];let tt=T10,k=0;while(tt<70){L.push({t0:tt,h:(k*3)%10});tt+=tt>t11+4?0.22:0.55;k++;}return L;},[t11,T10]);
   const fac=[0,0,-0.3];

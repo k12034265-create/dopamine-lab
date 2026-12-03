@@ -24,7 +24,7 @@ const Boxes:React.FC<{sf:number;si:number}>=({sf,si})=>{
       return <group key={k} position={[x,0,-0.2]}>
         <K.Box s={1.25} open={o} label={['A','B','C'][k]}/>
         {win&&rise>0&&<K.Sp p={[0,0.9+rise*0.5,0]} r={0.24} c="#f6c445" rough={0.3}/>}
-        {allTag&&<K.Cy p={[0,1.5,-0.42]} r1={0.035} h={1.0} c="#b98a5a"/>}{allTag&&<group position={[0,2.05,-0.42]}><K.B s={[0.9,0.32,0.04]} c="#ffd166" rad={0.03}/><K.Pl p={[0,0,0.025]} s={[0.86,0.28]} map={K.txt('当たり',{w:300,h:100,bg:'#ffd166',fg:'#3a2a10',size:64})}/></group>}
+        {allTag&&<K.Cy p={[0,1.02,-0.42]} r1={0.035} h={1.96} c="#b98a5a"/>}{allTag&&<group position={[0,2.05,-0.42]}><K.B s={[0.9,0.32,0.04]} c="#ffd166" rad={0.03}/><K.Pl p={[0,0,0.025]} s={[0.86,0.28]} map={K.txt('当たり',{w:300,h:100,bg:'#ffd166',fg:'#3a2a10',size:64})}/></group>}
       </group>;})}
   </group>;};
 
