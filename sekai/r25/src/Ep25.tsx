@@ -143,7 +143,7 @@ const Plane3D:React.FC<{p:number[];prop:number}>=({p,prop})=><K.G p={p} rot={-0.
   <K.B p={[0,1.3,0.2]} s={[1.14,0.08,0.08]} c="#d9604f"/>
   {[-1,1].map(k=><React.Fragment key={k}><K.Cy p={[k*1.0,0.55,1.0]} r1={0.04} h={0.9} c="#4b4a52"/><K.Cy p={[k*1.0,0.18,1.0]} r1={0.18} h={0.12} r={[0,0,Math.PI/2]} c="#2b2a30"/></React.Fragment>)}
   <K.Blob p={[0,0,0]} s={[2.6,2.0]} o={0.7}/></K.G>;
-const PILOTS=Array.from({length:21},(_,k)=>({x:-3+(k%7)*1.0,z:1.0+Math.floor(k/7)*1.0,ord:(k*7+3)%21}));
+const PILOTS=Array.from({length:21},(_,k)=>({x:-3.6+(k%7)*1.2,z:0.9+Math.floor(k/7)*1.3,ord:(k*7+3)%21}));
 const Hangar:React.FC<{f:number;vanish?:number;fast?:boolean;vary?:boolean}>=({f,vanish=-1,fast=false,vary=false})=><>
   <K.BaseBoard w={16} d={11} kind="stone"/>
   <K.B p={[-6,3,-4.6]} s={[4,6,0.3]} c="#9aa49a"/><K.B p={[6,3,-4.6]} s={[4,6,0.3]} c="#9aa49a"/><K.B p={[0,5.4,-4.6]} s={[8,1.2,0.3]} c="#8a948a"/>
@@ -152,7 +152,7 @@ const Hangar:React.FC<{f:number;vanish?:number;fast?:boolean;vary?:boolean}>=({f
   {[-8,8].map(x=><K.B key={x} p={[x,3,0]} s={[0.3,6,9.4]} c="#a3ab9f"/>)}
   <Plane3D p={[0.6,0,-2.2]} prop={f*0.06}/>
   {PILOTS.map((d,k)=>{const st=fast?1.2:4,du=fast?10:16;const t=vanish<0?1:1-io(f,vanish+d.ord*st,vanish+d.ord*st+du);if(t<=0.01)return null;
-    return <K.G key={k} p={[d.x,0,d.z]} s={t*(vary?0.86+((k*7)%5)*0.07:1)}><K.Doll kind="m" body={OLIVE} hair="#3a2a1e" base={false}/><K.Blob s={[0.45,0.45]} o={0.8}/></K.G>;})}
+    return <K.G key={k} p={[d.x,0,d.z]} s={t*(vary?0.88+((k*7)%5)*0.03:1)}><K.Doll kind="m" body={OLIVE} hair="#3a2a1e" base={false}/><K.Blob s={[0.45,0.45]} o={0.8}/></K.G>;})}
 </>;
 // ふるい（3D）
 const Sieve3D:React.FC<{f:number;n?:number}>=({f,n=24})=>{const R=2.8,Y=1.7;return <>
@@ -161,8 +161,10 @@ const Sieve3D:React.FC<{f:number;n?:number}>=({f,n=24})=>{const R=2.8,Y=1.7;retu
   <K.Cy p={[0,Y-0.12,0]} r1={R+0.08} r2={R+0.02} h={0.26} c="#d4a879" seg={48} o={0.95}/>
   {Array.from({length:13},(_,k)=>{const x=-R+0.3+k*(2*R-0.6)/12;const L=2*Math.sqrt(R*R-x*x);return <React.Fragment key={k}><K.B p={[x,Y,0]} s={[0.035,0.035,L]} c="#6b6f78" rad={0} metal={0.4}/><K.B p={[0,Y,x]} s={[L,0.035,0.035]} c="#6b6f78" rad={0} metal={0.4}/></React.Fragment>;})}
   {[0,1,2,3].map(k=>{const a=k*Math.PI/2+Math.PI/4;return <K.Cy key={k} p={[Math.cos(a)*R*0.92,Y/2,Math.sin(a)*R*0.92]} r1={0.08} h={Y} c="#b0804f"/>;})}
-  {n>0&&<K.Crowd p={[0,Y+0.02,-1.4]} n={n} cols={6} gap={0.62} f={f} seed={3}/>}
-  {Array.from({length:n>4?5:1},(_,k)=>{const t=((f*0.5+k*37)%90)/90;const sc=0.6*Math.min(1,t*8,(1-t)*8);return <K.G key={k} p={[-1.6+k*0.8,Y-0.2-t*1.4,0.6-(k%2)*1.0]} s={sc} rx={t*0.6}><K.Doll kind={k%2?'w':'m'} body={k%2?PINK:BLUE} base={false} face="surprise"/></K.G>;})}
+  {n>0&&<K.Crowd p={[0,Y+0.02,-1.5]} n={n} cols={6} gap={0.74} f={f} seed={3}/>}
+  {Array.from({length:n>4?5:1},(_,k)=>{const t0=8+k*16;const t=cl(f,t0,t0+30);const g=t*t;const lie=cl(f,t0+30,t0+40);
+    const y=t<1?(Y+0.02)-g*(Y+0.02):0.12*lie;
+    return <K.G key={k} p={[-1.6+k*0.8,y,1.5+(k%2)*0.5]} s={0.6} rx={-lie*Math.PI/2}><K.Doll kind={k%2?'w':'m'} body={k%2?PINK:BLUE} base={false} face={t>0?'surprise':undefined}/></K.G>;})}
 </>;};
 const Piggy:React.FC<{x:number;y:number;c:string;s?:number;f:number;at:number}>=({x,y,c,s=1,f,at})=><svg style={{position:'absolute',left:x-160,top:y-130,transform:`scale(${pop(f,at)*s})`}} width={320} height={260} viewBox="0 0 320 260">
   <ellipse cx="160" cy="140" rx="130" ry="95" fill={c}/><circle cx="270" cy="130" r="38" fill={shade(c,-0.1)}/><ellipse cx="282" cy="122" rx="6" ry="9" fill="#5a3340"/><ellipse cx="282" cy="140" rx="6" ry="9" fill="#5a3340"/>
@@ -181,7 +183,7 @@ const SieveRow:React.FC<{from:number;to:number;f:number;n:number;at?:number;half
   return <>
   <div style={{position:'absolute',left:200,top:560,width:1520,height:14,background:'repeating-linear-gradient(90deg,#c49565 0 30px,transparent 30px 44px)',opacity:0.9}}/>
   {Array.from({length:100},(_,k)=>{const r=PERM(k);if(r>=from)return null;const row=Math.floor(k/25),c=k%25;const drop=r>=to&&!(half&&r===to);const d=drop?fall:0;
-    return <Pic key={k} x={250+c*59} y={180+row*96+d*(420+((k*13)%5)*30)} h={86} c={drop?shade('#7e8590',0):(k%2?BLUE:PINK)} female={k%2===0} o={drop?1-d*0.85:(half&&r===to?0.45:1)}/>;})}
+    if(drop&&d>=1)return null;const dd=Math.min(1,Math.max(0,(fall-((k*13)%7)/14)/0.57));return <Pic key={k} x={250+c*59} y={215+row*94+(drop?dd*dd*260:0)} h={86} c={drop?shade('#7e8590',0):(k%2?BLUE:PINK)} female={k%2===0} o={drop?(dd<=0?1:Math.max(0,1-dd*1.15)):(half&&r===to?0.45:1)}/>;})}
   {note&&<div style={{position:'absolute',left:0,right:0,top:700,textAlign:'center',opacity:cl(f,at+40,at+52)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:50}}>{note}</span></div>}
   <FHud n={hn} f={f+10}/></>;};
 const HeightPair:React.FC<{f:number}>=({f})=>{const Y=880;
@@ -354,15 +356,15 @@ const Scene2:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s
   case 83:return <><Row n={14} hi={1} f={f} at={0} hiAt={0} hc={YEL} lo="#8b919b" h={150} y={800}/><BigT t={<>悪いのは、<span style={{color:RED}}>平均</span>のほう</>} f={f} at={40} y={260} fs={120}/><Title t="落ちた理由は、あなたではなく" f={f} y={110} fs={56} at={6}/></>;
   case 84:return <>{[{t:'年収',x:120},{t:'貯金',x:700},{t:'経験人数',x:1280}].map((m,k)=><React.Fragment key={k}><Mountain f={f} skew={1} x={m.x} y={330} w={520} h={360} small mean={0.25+0.2*io(f,20+k*20,70+k*20)} med={0.2} meanAt={10+k*14} medAt={10+k*14} col={['#8fb3c9',GOLD,'#c9a6d6'][k]}/><div style={{...lab,position:'absolute',left:m.x,width:520,top:720,textAlign:'center',fontSize:48}}>{m.t}</div></React.Fragment>)}<ChipC t="平均は、しっぽに引っぱられた数字" f={f} at={s1>0?s1:100} y={110} c={RED}/></>;
   case 85:return <><Photo src="p_30313153.jpg" f={f} n={n} dim={0.25}/><Shade o={0.35}/><Pic x={960} y={800} h={480} c="rgba(255,255,255,.55)"/><BigT t={<>平均 ＝ <span style={{color:YEL}}>誰でもない人</span></>} f={f} at={30} y={110} fs={110}/></>;
-  case 86:return <><Stage3D cam={K.camMix([-6,3,10],[-2,2.6,8.6],f/n)} look={[0,1.3,0]} mood="dusk" fov={36}><Hangar f={f}/></Stage3D><div style={{position:'absolute',left:60,top:50,opacity:cl(f,8,22)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:50}}>1950年 アメリカ空軍</span></div></>;
+  case 86:return <><Stage3D cam={K.camMix([-6,3.8,10.4],[-2,3.4,9.2],f/n)} look={[0,1.3,0]} mood="dusk" fov={36}><Hangar f={f}/></Stage3D><div style={{position:'absolute',left:60,top:50,opacity:cl(f,8,22)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:50}}>1950年 アメリカ空軍</span></div></>;
   case 87:return <><Photo src="p_39610708.jpg" f={f} n={n} dim={0.1}/><Shade side="top" o={0.55}/><ChipC t="「平均に合わせた操縦席」を、やめた" f={f} at={s1>0?s1:100} y={60}/><Src t={SrcT.dn}/></>;
   case 88:return <><Seat f={f} n={n}/><ChipC t="1人ずつの体に合わせて、動かせる" f={f} at={10} y={90}/><ChipC t="今の車の座席も、同じ考え方" f={f} at={s1>0?s1:150} y={190} c={GREEN}/></>;
-  case 89:return <><Stage3D cam={K.camMix([4.5,2.4,9.2],[-3.5,2.4,9.2],f/n)} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vary/></Stage3D><ChipC t="1人ひとりに合わせる" f={f} at={10} y={60}/><ChipC t="成績は、上がっていったという" f={f} at={s1>0?s1:100} y={170} c={GREEN} fs={48}/><Src t={SrcT.dn}/></>;
+  case 89:return <><Stage3D cam={K.camMix([4.5,3.6,9.6],[-3.5,3.6,9.6],f/n)} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vary/></Stage3D><ChipC t="1人ひとりに合わせる" f={f} at={10} y={60}/><ChipC t="成績は、上がっていったという" f={f} at={s1>0?s1:100} y={170} c={GREEN} fs={48}/><Src t={SrcT.dn}/></>;
   case 90:return <><Stage3D cam={K.camMix([3.5,2.6,4.2],[1.2,1.8,3.6],f/n)} look={[0,0.8,0]} mood="stage" fov={34}><EmptySeat3D f={f}/></Stage3D><ChipC t="誰も座れない「普通」という座席" f={f} at={s1>0?s1:100} y={60}/></>;
   case 91:return <><div style={{position:'absolute',left:0,right:0,top:300,display:'flex',justifyContent:'center',gap:22}}>{SIEVES.map((t,k)=><div key={k} style={{transform:`scale(${pop(f,6+k*7)})`}}><span style={{...chip(k===5?PINK:YEL,'#15131a'),fontSize:52}}><span style={{opacity:.6,marginRight:8}}>{k+1}</span>{t}</span></div>)}</div>
     <BigT t={<>いくつ<span style={{color:YEL}}>残れた</span>？</>} f={f} at={50} y={480} fs={130}/><ChipC t="コメントで教えてください" f={f} at={s1>0?s1:100} y={720} c={RED}/></>;
   case 92:return <><Pic x={960} y={720} h={440} c={YEL} s={pop(f,4)}/><BigT t={<>ここまで残ったあなたは<br/><span style={{color:YEL}}>かなりの少数派</span></>} f={f} at={20} y={70} fs={92}/><div style={{position:'absolute',left:0,right:0,top:770,textAlign:'center',transform:`scale(${pop(f,s1>0?s1:120)})`}}><span style={{...chip('#e03a3a'),fontSize:58}}>チャンネル登録</span><span style={{marginLeft:24,...chip('rgba(30,30,40,.85)'),fontSize:58}}>👍 高評価</span></div></>;
-  case 93:return <><Stage3D cam={K.camMix([0,2.8,8.8],[0,4.0,12.5],f/n)} look={[0,1.3,0]} mood="dusk" fov={36}><Hangar f={f} vary/></Stage3D><div style={{...big,position:'absolute',left:0,right:0,top:120,textAlign:'center',fontSize:96,opacity:cl(f,s1>0?s1:50,(s1>0?s1:50)+14)}}>また次のネタバレで</div></>;
+  case 93:return <><Stage3D cam={K.camMix([0,3.6,9.4],[0,4.6,12.8],f/n)} look={[0,1.3,0]} mood="dusk" fov={36}><Hangar f={f} vary/></Stage3D><div style={{...big,position:'absolute',left:0,right:0,top:120,textAlign:'center',fontSize:96,opacity:cl(f,s1>0?s1:50,(s1>0?s1:50)+14)}}>また次のネタバレで</div></>;
   }return null;};
 
 // ---------- 各シーン ----------
