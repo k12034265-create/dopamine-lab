@@ -175,7 +175,7 @@ const PARTS=['身長','胸まわり','袖丈','股下','胴まわり','6','7','8
 const SIEVES=['年収','貯金','身長','睡眠','恋人','経験人数'];
 
 // ---------- 各シーン ----------
-const MAP=[100,101,5,103,0,1,2,3,7,8,9,10,11];
+const MAP=[0,4,101,5,103,1,2,3,7,8,9,10,11];
 const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const j=MAP[i];const n=T[i].frames;const s1=subAt(i,1),s2=subAt(i,2),s3=subAt(i,3);
   switch(j){
   case 100:{const cam=K.camMix([0,3.0,10.0],[0,2.6,8.6],f/n);return <><Stage3D cam={cam} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vanish={0} fast/></Stage3D>
@@ -193,9 +193,10 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const j=MAP[i];const n=T[i].
     <div style={{...big,position:'absolute',left:0,right:0,top:230,textAlign:'center',fontSize:300,lineHeight:1}}><span style={{color:YEL,display:'inline-block',minWidth:340}}>{d}</span><span style={{fontSize:150}}>人に1人</span></div>
     <div style={{position:'absolute',left:0,right:0,top:640,textAlign:'center',transform:`scale(${pop(f,s2>0?s2:n-40)})`}}><span style={{...chip(RED),fontSize:56}}>答えは動画の最後で</span></div>
     <div style={{position:'absolute',left:0,right:0,top:560,textAlign:'center',opacity:cl(f,10,20)*(f<(s2>0?s2:n-40)?1:0)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:44}}>予想をコメントに</span></div></>;}
-  case 0:{const cam=K.camMix([-6.5,2.6,9.5],[4.5,2.2,8.6],f/n);return <><Stage3D cam={cam} look={[0,1.3,0]} mood="day" fov={36}><Hangar f={f}/></Stage3D>
-    <div style={{position:'absolute',left:60,top:50,transform:`scale(${pop(f,6)})`,transformOrigin:'0 0'}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:50}}>1950年 アメリカ空軍</span></div>
-    <div style={{position:'absolute',right:60,top:50,opacity:cl(f,s1>0?s1-10:60,(s1>0?s1:70)),textAlign:'right'}}><div style={{...lab,fontSize:44}}>パイロット</div><div style={{...big,fontSize:130,color:YEL,lineHeight:1}}>4,063<span style={{fontSize:70}}>人</span></div></div></>;}
+  case 0:{const cam=K.camMix([-5.5,2.6,9.8],[3.5,2.3,8.8],f/n);const q=s2>0?s2:n-90;return <><Stage3D cam={cam} look={[0,1.3,0]} mood="day" fov={36}><Hangar f={f}/></Stage3D>
+    <div style={{position:'absolute',left:60,top:50,opacity:cl(f,8,22)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:50}}>1950年 アメリカ空軍</span></div>
+    <div style={{position:'absolute',right:60,top:50,opacity:cl(f,s1>0?s1:80,(s1>0?s1:80)+14),textAlign:'right'}}><div style={{...lab,fontSize:44}}>パイロット</div><div style={{...big,fontSize:130,color:YEL,lineHeight:1}}>4,063<span style={{fontSize:70}}>人</span></div></div>
+    <div style={{position:'absolute',left:0,right:0,top:600,textAlign:'center',opacity:cl(f,q,q+12),transform:`translateY(${(1-cl(f,q,q+12))*20}px)`}}><span style={{...chip('rgba(30,30,40,.88)'),fontSize:64}}>平均的な体の男は、何人？</span></div></>;}
   case 1:{const per=(n-20)/10;return <>
     <Pic x={760} y={940} h={800} c="#c9cfb3"/>
     {PARTS.map((p,k)=>{const at=6+k*per;const y=[180,420,470,700,520,560,640,360,300,780][k];const xl=[560,600,840,700,620,640,690,580,620,720][k];const w=[400,320,260,120,280,240,140,360,300,100][k];
@@ -213,8 +214,9 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const j=MAP[i];const n=T[i].
     {j===3&&<div style={{...big,position:'absolute',right:120,top:140,fontSize:230,color:RED,transform:`scale(${pop(f,Math.max(tk(7),subAt(i,2)))})`}}>0人</div>}
     {j===2&&<div style={{position:'absolute',left:60,top:60}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:44}}>真ん中あたりに残った人数</span></div>}
     <div style={{position:'absolute',right:30,top:30,fontFamily:SANS,fontSize:22,color:'rgba(255,255,255,.8)',background:'rgba(10,10,14,.5)',padding:'4px 12px',borderRadius:6}}>出典：Daniels, G. S. (1952) The “Average Man”? 米空軍ライト航空開発センター</div></>;}
-  case 4:{const cam=K.camMix([0,3.0,10.5],[0,2.4,8.2],f/n);return <><Stage3D cam={cam} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vanish={4}/></Stage3D>
-    <div style={{position:'absolute',left:0,right:0,top:60,textAlign:'center',opacity:cl(f,n-36,n-24)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:56}}>平均的な体の男 <span style={{color:'#ff8a80'}}>0人</span></span></div></>;}
+  case 4:{const cam=K.camMix([3.5,2.3,8.8],[0,2.5,8.6],f/n);const z=s1>0?Math.max(20,s1-14):30;return <><Stage3D cam={cam} look={[0,1.3,0]} mood="day" fov={36}><Hangar f={f} vanish={2} fast/></Stage3D>
+    <AbsoluteFill style={{background:`rgba(15,15,20,${0.25*cl(f,z,z+16)})`}}/>
+    <div style={{position:'absolute',left:0,right:0,top:150,textAlign:'center',opacity:cl(f,z,z+14),transform:`scale(${0.9+0.1*cl(f,z,z+14)})`}}><div style={{...lab,fontSize:52}}>平均的な体の男</div><div style={{...big,fontSize:200,color:'#ff6a5c',lineHeight:1.1}}>0人</div></div></>;}
   case 5:{const cam=K.camMix([6.0,5.2,8.0],[3.2,4.2,8.6],f/n);return <><Stage3D cam={cam} look={[0,1.4,0]} mood="day" fov={34}><Sieve3D f={f}/></Stage3D>
     <div style={{position:'absolute',left:0,right:0,top:46,display:'flex',justifyContent:'center',gap:18}}>
       {SIEVES.map((t,k)=>{const at=subAt(i,1)+k*9;return <div key={k} style={{transform:`scale(${pop(f,at)})`}}><span style={{...chip(k===5?PINK:YEL,'#15131a'),fontSize:44}}><span style={{opacity:.6,marginRight:8}}>{k+1}</span>{t}</span></div>;})}</div></>;}
@@ -257,7 +259,7 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const j=MAP[i];const n=T[i].
     <FHud n={100} f={f}/></>;}
   }return null;};
 
-const IS3D=(i:number)=>[0,2,4].includes(i);
+const IS3D=(i:number)=>[0,1,3].includes(i);
 const XF=14;
 const Layer:React.FC<{i:number;f:number}>=({i,f})=><AbsoluteFill>
   <Back c={bg25(i)} f={START[i]+f} seed={i}/>

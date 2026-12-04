@@ -30,7 +30,7 @@ for i,(part,nar,*_) in enumerate(script.SCENES):
     sents=[x for x in re.split('(?<=[。？！])',nar) if x]; pieces=[p for s in sents for p in split_sub(s)]
     L=[len(rd(p)) for p in pieces]; tot=sum(L); acc=0; subs=[]
     for p,l in zip(pieces,L): subs.append([acc/tot*dur,(acc+l)/tot*dur,p]); acc+=l
-    frames=round((dur+GAP)*FPS)
+    frames=round((dur+GAP+getattr(script,'GAPX',{}).get(i,0))*FPS)
     tl.append({'i':i,'part':part,'frames':frames,'start':t0,'dur':frames/FPS,'audio':round(dur,2),'subs':subs}); t0+=frames/FPS
 json.dump(old,open(W+'/tl_cache.json','w'),ensure_ascii=False)
 json.dump(tl,open(EP+'/../../r25/src/tl.json','w'),ensure_ascii=False)
