@@ -1,0 +1,52 @@
+<html><head><meta charset="utf-8"><style>
+body{margin:0;width:1080px;height:1920px;background:#141826;font-family:'Noto Sans CJK JP';font-weight:900;color:#fff;overflow:hidden}
+svg{position:absolute;left:0;top:0}
+</style></head><body><svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const D=[6.97,5.35,3.59,2.62,2.4,1.56],G=0.35;const S=[0.1];for(let k=1;k<D.length;k++)S.push(S[k-1]+D[k-1]+G);
+const END=S[5]+D[5]+0.6, LOOP=0.45, TOTAL=END+LOOP;
+const cl=(x)=>Math.max(0,Math.min(1,x)), eo=(x)=>1-Math.pow(1-cl(x),3), io=(x)=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}, pop=(x)=>{x=cl(x);return x<.7?eo(x/.7)*1.12:1.12-.12*eo((x-.7)/.3);};
+const T=(x,y,s,size,col='#fff',o={})=>`<text x="${x}" y="${y}" font-size="${size}" fill="${col}" text-anchor="${o.a||'middle'}" font-family="Noto Sans CJK JP" font-weight="900" stroke="#000" stroke-width="${o.sw??size*.12}" paint-order="stroke" opacity="${o.op??1}">${s}</text>`;
+const Y='#ffd25a',BL='#4f8fdc',PK='#ec7aa4',OL='#b3c47e',RED='#ff5a4e',CR='#f6efe2',GR='#5fbf8f';
+const P=(x,y,h,c,op=1)=>{const s=h/100;return `<g transform="translate(${x-30*s},${y-h}) scale(${s})" opacity="${op}"><circle cx="30" cy="15" r="12" fill="${c}"/><path d="M16 32 Q30 28 44 32 Q49 34 49 42 L49 66 L42 66 L42 98 L33 98 L33 70 L27 70 L27 98 L18 98 L18 66 L11 66 L11 42 Q11 34 16 32 Z" fill="${c}"/></g>`;};
+const STEPS=[4063,1055,302,143,73,28,12,6,3,2,0];
+const grid=(alive,t,hl=-1)=>{let g='';for(let k=0;k<100;k++){const r=Math.floor(k/10),c=k%10;const rank=(k*37+11)%100;const on=rank<alive;const ap=eo((t-r*0.05)/0.4);
+  g+=P(135+c*90,700+r*76,64,k===hl?Y:(on?OL:'rgba(255,255,255,.08)'),ap);}return g;};
+const bgc=(t)=>t<S[1]?'#1f2b45':t<S[2]?'#22303f':t<S[3]?'#2a2d45':t<S[4]?'#3b2424':t<S[5]?'#1d3b33':'#141826';
+function scene(t){let g=`<rect width="1080" height="1920" fill="${bgc(t)}"/><rect width="1080" height="1920" fill="url(#rg)"/>`;
+ for(let k=0;k<22;k++){const r=Math.abs(Math.sin(k*91.7))%1,q=Math.abs(Math.sin(k*13.3))%1;g+=`<circle cx="${(r*1080+t*30*(0.4+q))%1120-20}" cy="${(q*1900+Math.sin(t+k)*20)%1920}" r="${4+q*8}" fill="none" stroke="rgba(255,214,110,.14)" stroke-width="3"/>`;}
+ if(t<S[1]){const lt=t;
+  g+=T(540,300,'1950年 アメリカ空軍',64,CR);
+  g+=`<g transform="translate(540,450) scale(${1+0.02*Math.sin(lt*3)})">`+T(0,0,'「平均的な体」の男は',92,'#fff')+T(0,130,'何人いた？',120,Y)+'</g>';
+  g+=grid(100,lt);
+  g+=`<g opacity="${cl((lt-2.2)/0.4)}">`+T(540,1560-200,'パイロット 4,063人を調査',62,'#fff')+'</g>';
+ } else if(t<S[2]){const lt=t-S[1];
+  g+=T(540,300,'体の10か所が',80,'#fff')+T(540,420,'全部「真ん中あたり」',92,Y);
+  g+=P(400,1300,760,'#c9cfb3');
+  const L=['身長','胸まわり','袖丈','股下','胴まわり','6','7','8','9','10'];
+  for(let k=0;k<10;k++){const at=0.3+k*0.4;const a=eo((lt-at)/0.3);const yy=[600,760,800,1040,880,920,980,700,660,1120][k];
+   g+=`<rect x="260" y="${yy}" width="${280*a}" height="8" rx="4" fill="${Y}"/>`;
+   g+=`<g opacity="${a}"><rect x="640" y="${560+k*70}" width="54" height="50" rx="10" fill="${Y}"/>`+T(667,597+k*70,String(k+1),34,'#15131a',{sw:0})+T(720,600+k*70,k<5?L[k]:'…',44,CR,{a:'start',sw:0})+'</g>';}
+ } else if(t<S[3]){const lt=t-S[2];const idx=Math.min(9,Math.floor(lt/ (D[2]+G) *10));const v=STEPS[idx];const alive=Math.max(1,Math.round(100*v/4063*3));
+  g+=T(540,320,`${idx}か所目のふるい`,72,'#fff',{op:idx>0?1:0.0});
+  g+=`<g transform="translate(540,560) scale(${1+0.05*Math.sin(lt*8)})">`+T(0,0,v.toLocaleString('ja-JP'),220,Y,{sw:26})+T(0,110,'人',90,Y)+'</g>';
+  g+=grid(Math.min(100,alive),5);
+ } else if(t<S[4]){const lt=t-S[3];
+  g+=T(540,320,'10か所目で、残ったのは',70,'#fff');
+  g+=`<g transform="translate(540,720) scale(${pop((lt-0.9)/.4)})">`+T(0,0,'0人',360,RED,{sw:40})+'</g>';
+  g+=grid(0,5);
+ } else if(t<S[5]){const lt=t-S[4];
+  g+=`<g transform="translate(540,450) scale(${pop((lt-0.1)/.4)})">`+T(0,0,'あなたは',110,'#fff')+T(0,160,'普通？',170,Y)+'</g>';
+  let q='';for(let k=0;k<100;k++){const r=Math.floor(k/10),c=k%10;q+=P(135+c*90,700+r*76,64,k===44?Y:(k%2?BL:PK),eo((lt-r*0.04)/0.3));}g+=q;
+ } else {const lt=t-S[5];
+  let q='';for(let k=0;k<100;k++){const r=Math.floor(k/10),c=k%10;q+=P(135+c*90,700+r*76,64,k===44?Y:(k%2?BL:PK),0.35);}g+=q;
+  g+=`<rect x="80" y="${780}" width="920" height="320" rx="30" fill="rgba(10,10,14,.82)"/>`;
+  g+=`<g transform="translate(540,990) scale(${pop((lt)/.4)})">`+T(0,0,'続きは本編で',150,Y)+'</g>';
+  g+=`<g transform="translate(540,1240) scale(${pop((lt-0.3)/.4)})">`+T(0,0,'6つのふるいで、あなたを判定',56,'#fff')+'</g>';
+ }
+ return g;}
+window.FRAME=(t)=>{const s=document.getElementById('s');const defs='<defs><radialGradient id="rg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="rgba(255,255,255,.06)"/><stop offset="1" stop-color="rgba(0,0,0,.45)"/></radialGradient></defs>';let html=defs+scene(Math.min(t,END-.001));
+  if(t>END){const a=cl((t-END)/LOOP);html+=`<g opacity="${a.toFixed(3)}">${scene(0.001)}</g>`;}
+  s.innerHTML=html;};
+window.TOTAL=TOTAL;window.STARTS=S;
+</script></body></html>

@@ -76,8 +76,8 @@ const Enter:React.FC<{i:number;f:number;children:any}>=({i,f,children})=>{const 
   return <AbsoluteFill style={{transform:`scale(${z})`}}>{children}</AbsoluteFill>;};
 const Clip:React.FC<{src:string;f:number;n:number;rate?:number;z0?:number;z1?:number;ox?:string}>=({src,f,n,rate=1,z0=1.0,z1=1.08,ox='50% 50%'})=>
   <AbsoluteFill style={{overflow:'hidden'}}><OffthreadVideo src={staticFile('ft/'+src)} muted playbackRate={rate} style={{width:1920,height:1080,objectFit:'cover',transform:`scale(${z0+(z1-z0)*f/n})`,transformOrigin:ox}}/></AbsoluteFill>;
-const Photo:React.FC<{src:string;f:number;n:number;z0?:number;z1?:number;ox?:string;dim?:number}>=({src,f,n,z0=1.02,z1=1.1,ox='50% 50%',dim=0})=>
-  <AbsoluteFill style={{overflow:'hidden'}}><Img src={staticFile('ft/'+src)} style={{width:1920,height:1080,objectFit:'cover',transform:`scale(${z0+(z1-z0)*f/n})`,transformOrigin:ox,filter:`brightness(${0.95-dim})`}}/></AbsoluteFill>;
+const Photo:React.FC<{src:string;f:number;n:number;z0?:number;z1?:number;ox?:string;dim?:number;op?:string}>=({src,f,n,z0=1.02,z1=1.1,ox='50% 50%',dim=0,op='50% 50%'})=>
+  <AbsoluteFill style={{overflow:'hidden'}}><Img src={staticFile('ft/'+src)} style={{width:1920,height:1080,objectFit:'cover',objectPosition:op,transform:`scale(${z0+(z1-z0)*f/n})`,transformOrigin:ox,filter:`brightness(${0.95-dim})`}}/></AbsoluteFill>;
 const Shade:React.FC<{o?:number;side?:string}>=({o=0.55,side})=><AbsoluteFill style={{background:side==='left'?`linear-gradient(90deg,rgba(0,0,0,${o}) 0%,rgba(0,0,0,0) 62%)`:side==='top'?`linear-gradient(180deg,rgba(0,0,0,${o}) 0%,rgba(0,0,0,0) 45%)`:`rgba(0,0,0,${o})`}}/>;
 const Label:React.FC<{t:string;x:number;y:number;f:number;at:number;c?:string;fs?:number;fg?:string}>=({t,x,y,f,at,c='rgba(30,30,40,.85)',fs=52,fg='#fff'})=><div style={{position:'absolute',left:x,top:y,transform:`scale(${pop(f,at)})`,transformOrigin:'0 0'}}><span style={{...chip(c,fg),fontSize:fs}}>{t}</span></div>;
 const Doc:React.FC<{t:string;s:string;c:string;f:number;at?:number;x?:number;y?:number;w?:number;rot?:number}>=({t,s,c,f,at=2,x=560,y=250,w=800,rot=-1.5})=><div style={{position:'absolute',left:x,top:y,width:w,...card,transform:`scale(${pop(f,at)}) rotate(${rot}deg)`}}>
@@ -144,7 +144,7 @@ const Plane3D:React.FC<{p:number[];prop:number}>=({p,prop})=><K.G p={p} rot={-0.
   {[-1,1].map(k=><React.Fragment key={k}><K.Cy p={[k*1.0,0.55,1.0]} r1={0.04} h={0.9} c="#4b4a52"/><K.Cy p={[k*1.0,0.18,1.0]} r1={0.18} h={0.12} r={[0,0,Math.PI/2]} c="#2b2a30"/></React.Fragment>)}
   <K.Blob p={[0,0,0]} s={[2.6,2.0]} o={0.7}/></K.G>;
 const PILOTS=Array.from({length:21},(_,k)=>({x:-3+(k%7)*1.0,z:1.0+Math.floor(k/7)*1.0,ord:(k*7+3)%21}));
-const Hangar:React.FC<{f:number;vanish?:number;fast?:boolean}>=({f,vanish=-1,fast=false})=><>
+const Hangar:React.FC<{f:number;vanish?:number;fast?:boolean;vary?:boolean}>=({f,vanish=-1,fast=false,vary=false})=><>
   <K.BaseBoard w={16} d={11} kind="stone"/>
   <K.B p={[-6,3,-4.6]} s={[4,6,0.3]} c="#9aa49a"/><K.B p={[6,3,-4.6]} s={[4,6,0.3]} c="#9aa49a"/><K.B p={[0,5.4,-4.6]} s={[8,1.2,0.3]} c="#8a948a"/>
   {[-6,-2,2,6].map(x=><K.B key={x} p={[x,6.1,0]} s={[0.25,0.25,9.6]} c="#5b6066"/>)}
@@ -152,17 +152,17 @@ const Hangar:React.FC<{f:number;vanish?:number;fast?:boolean}>=({f,vanish=-1,fas
   {[-8,8].map(x=><K.B key={x} p={[x,3,0]} s={[0.3,6,9.4]} c="#a3ab9f"/>)}
   <Plane3D p={[0.6,0,-2.2]} prop={f*0.06}/>
   {PILOTS.map((d,k)=>{const st=fast?1.2:4,du=fast?10:16;const t=vanish<0?1:1-io(f,vanish+d.ord*st,vanish+d.ord*st+du);if(t<=0.01)return null;
-    return <K.G key={k} p={[d.x,0,d.z]} s={t}><K.Doll kind="m" body={OLIVE} hair="#3a2a1e" base={false}/><K.Blob s={[0.45,0.45]} o={0.8}/></K.G>;})}
+    return <K.G key={k} p={[d.x,0,d.z]} s={t*(vary?0.86+((k*7)%5)*0.07:1)}><K.Doll kind="m" body={OLIVE} hair="#3a2a1e" base={false}/><K.Blob s={[0.45,0.45]} o={0.8}/></K.G>;})}
 </>;
 // ふるい（3D）
-const Sieve3D:React.FC<{f:number}>=({f})=>{const R=2.8,Y=1.7;return <>
+const Sieve3D:React.FC<{f:number;n?:number}>=({f,n=24})=>{const R=2.8,Y=1.7;return <>
   <K.BaseBoard w={14} d={10} kind="wood"/>
   <K.Tor p={[0,Y,0]} r={R} t={0.14} rot={[Math.PI/2,0,0]} c="#c49565" rough={0.7}/>
   <K.Cy p={[0,Y-0.12,0]} r1={R+0.08} r2={R+0.02} h={0.26} c="#d4a879" seg={48} o={0.95}/>
   {Array.from({length:13},(_,k)=>{const x=-R+0.3+k*(2*R-0.6)/12;const L=2*Math.sqrt(R*R-x*x);return <React.Fragment key={k}><K.B p={[x,Y,0]} s={[0.035,0.035,L]} c="#6b6f78" rad={0} metal={0.4}/><K.B p={[0,Y,x]} s={[L,0.035,0.035]} c="#6b6f78" rad={0} metal={0.4}/></React.Fragment>;})}
   {[0,1,2,3].map(k=>{const a=k*Math.PI/2+Math.PI/4;return <K.Cy key={k} p={[Math.cos(a)*R*0.92,Y/2,Math.sin(a)*R*0.92]} r1={0.08} h={Y} c="#b0804f"/>;})}
-  <K.Crowd p={[0,Y+0.02,-1.4]} n={24} cols={6} gap={0.62} f={f} seed={3}/>
-  {Array.from({length:5},(_,k)=>{const t=((f*0.5+k*37)%90)/90;const sc=0.6*Math.min(1,t*8,(1-t)*8);return <K.G key={k} p={[-1.6+k*0.8,Y-0.2-t*1.4,0.6-(k%2)*1.0]} s={sc} rx={t*0.6}><K.Doll kind={k%2?'w':'m'} body={k%2?PINK:BLUE} base={false} face="surprise"/></K.G>;})}
+  {n>0&&<K.Crowd p={[0,Y+0.02,-1.4]} n={n} cols={6} gap={0.62} f={f} seed={3}/>}
+  {Array.from({length:n>4?5:1},(_,k)=>{const t=((f*0.5+k*37)%90)/90;const sc=0.6*Math.min(1,t*8,(1-t)*8);return <K.G key={k} p={[-1.6+k*0.8,Y-0.2-t*1.4,0.6-(k%2)*1.0]} s={sc} rx={t*0.6}><K.Doll kind={k%2?'w':'m'} body={k%2?PINK:BLUE} base={false} face="surprise"/></K.G>;})}
 </>;};
 const Piggy:React.FC<{x:number;y:number;c:string;s?:number;f:number;at:number}>=({x,y,c,s=1,f,at})=><svg style={{position:'absolute',left:x-160,top:y-130,transform:`scale(${pop(f,at)*s})`}} width={320} height={260} viewBox="0 0 320 260">
   <ellipse cx="160" cy="140" rx="130" ry="95" fill={c}/><circle cx="270" cy="130" r="38" fill={shade(c,-0.1)}/><ellipse cx="282" cy="122" rx="6" ry="9" fill="#5a3340"/><ellipse cx="282" cy="140" rx="6" ry="9" fill="#5a3340"/>
@@ -172,11 +172,202 @@ const FHud:React.FC<{n:number;f:number}>=({n,f})=><div style={{position:'absolut
   <span style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:CREAM}}>残っている普通の人</span><span style={{fontFamily:SANS,fontWeight:900,fontSize:44,color:YEL}}>{n}人</span></div>;
 const STEPS=[4063,1055,302,143,73,28,12,6,3,2,0];
 const PARTS=['身長','胸まわり','袖丈','股下','胴まわり','6','7','8','9','10'];
-const SIEVES=['年収','貯金','身長','睡眠','恋人','経験人数'];
+const SIEVES=['身長','睡眠','年収','貯金','恋人','経験人数'];
+
+
+// ================= 本編（13〜）の部品 =================
+const PERM=(k:number)=>(k*37+11)%100; // 落ちる順（小さいほど最後まで残る）
+const SieveRow:React.FC<{from:number;to:number;f:number;n:number;at?:number;half?:boolean;note?:string}>=({from,to,f,n,at=10,half=false,note})=>{const fall=cl(f,at,at+50);const hn=Math.round(from+(to-from)*fall);
+  return <>
+  <div style={{position:'absolute',left:200,top:560,width:1520,height:14,background:'repeating-linear-gradient(90deg,#c49565 0 30px,transparent 30px 44px)',opacity:0.9}}/>
+  {Array.from({length:100},(_,k)=>{const r=PERM(k);if(r>=from)return null;const row=Math.floor(k/25),c=k%25;const drop=r>=to&&!(half&&r===to);const d=drop?fall:0;
+    return <Pic key={k} x={250+c*59} y={180+row*96+d*(420+((k*13)%5)*30)} h={86} c={drop?shade('#7e8590',0):(k%2?BLUE:PINK)} female={k%2===0} o={drop?1-d*0.85:(half&&r===to?0.45:1)}/>;})}
+  {note&&<div style={{position:'absolute',left:0,right:0,top:700,textAlign:'center',opacity:cl(f,at+40,at+52)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:50}}>{note}</span></div>}
+  <FHud n={hn} f={f+10}/></>;};
+const HeightPair:React.FC<{f:number}>=({f})=>{const Y=880;
+  return <>
+  {[{v:171.6,x:760,c:BLUE,fe:false,t:'男性',at:6},{v:158.0,x:1160,c:PINK,fe:true,t:'女性',at:subAt(14,1)}].map((p,k)=>{const g=cl(f,p.at,p.at+20);const h=(p.v/171.6)*560;return <React.Fragment key={k}>
+    <Pic x={p.x} y={Y} h={h} c={p.c} female={p.fe} s={0.6+0.4*g} o={g}/>
+    <div style={{position:'absolute',left:p.x-260,width:520,textAlign:'center',top:Y-h-150,opacity:g}}><div style={{...lab,fontSize:44}}>{p.t}</div><div style={{...big,fontSize:96,color:k?'#ffc2d8':'#bfe0ff',lineHeight:1}}>{p.v.toFixed(1)}<span style={{fontSize:54}}>cm</span></div></div></React.Fragment>;})}
+  <div style={{...lab,position:'absolute',left:0,right:0,top:50,textAlign:'center',fontSize:54}}>30代の平均身長</div>
+  <Src t="厚生労働省「令和6年 国民健康・栄養調査」第14表"/></>;};
+const Ruler:React.FC<{f:number;lo:number;hi:number;a:number;b:number;y:number;c:string;title:string;unit:string;at?:number;step:number;fmt?:(v:number)=>string;you?:number;bandLab?:string}>=({f,lo,hi,a,b,y,c,title,unit,at=0,step,fmt=(v)=>String(v),you,bandLab})=>{const X0=300,X1=1620;const X=(v:number)=>X0+(v-lo)/(hi-lo)*(X1-X0);const g=cl(f,at,at+18),bb=cl(f,at+12,at+30);const ticks=[];for(let v=lo;v<=hi+1e-6;v+=step)ticks.push(v);
+  return <div style={{position:'absolute',left:0,top:0,width:1920,height:1080,opacity:g}}>
+    <div style={{...lab,position:'absolute',left:X0,top:y-120,fontSize:48}}>{title}</div>
+    <div style={{position:'absolute',left:X0,top:y,width:(X1-X0),height:56,background:'#e9dcc2',borderRadius:8}}/>
+    <div style={{position:'absolute',left:X(a),top:y-10,width:(X(b)-X(a))*bb,height:76,background:c,borderRadius:10,opacity:0.9}}/>
+    {ticks.map(v=><React.Fragment key={v}><div style={{position:'absolute',left:X(v)-2,top:y+56,width:4,height:18,background:CREAM}}/><div style={{position:'absolute',left:X(v)-70,width:140,top:y+78,textAlign:'center',fontFamily:SANS,fontWeight:700,fontSize:30,color:CREAM}}>{fmt(v)}</div></React.Fragment>)}
+    <div style={{...lab,position:'absolute',left:X(a)-200,width:(X(b)-X(a))+400,textAlign:'center',top:y-70,fontSize:44,opacity:bb}}><span style={{color:c===PINK?'#ffc2d8':'#bfe0ff'}}>{bandLab??`${fmt(a)}〜${fmt(b)}${unit}`}</span></div>
+    {you!==undefined&&<div style={{position:'absolute',left:X(you)-60,top:y+130,width:120,textAlign:'center'}}><div style={{width:0,height:0,margin:'0 auto',borderLeft:'22px solid transparent',borderRight:'22px solid transparent',borderBottom:`34px solid ${YEL}`}}/><span style={{...chip(YEL,'#15131a'),fontSize:36}}>あなた</span></div>}
+  </div>;};
+// 分布の山（0〜1の横軸）。skew=0で左右対称、1で右にしっぽ
+const curve=(x:number,skew:number)=>{const g=Math.exp(-Math.pow((x-0.5)/0.13,2)/2);const s=x<=0?0:Math.pow(x/0.22,1.6)*Math.exp(-1.6*(x/0.22-1));return g*(1-skew)+Math.min(1,s)*skew;};
+const Mountain:React.FC<{f:number;skew:number;draw?:number;mean?:number;med?:number;meanAt?:number;medAt?:number;tailHi?:boolean;bothTails?:boolean;col?:string;x?:number;y?:number;w?:number;h?:number;small?:boolean;meanLab?:string;medLab?:string}>=({f,skew,draw=1,mean,med,meanAt=0,medAt=0,tailHi,bothTails,col='#8fb3c9',x=260,y=230,w=1400,h=540,small,meanLab='平均',medLab='真ん中'})=>{
+  const N=120;const pts:string[]=[];for(let k=0;k<=N*draw;k++){const t=k/N;pts.push(`${(t*w).toFixed(1)},${(h-curve(t,skew)*h*0.92).toFixed(1)}`);}
+  const area=`M0,${h} L${pts.join(' L')} L${(draw*w).toFixed(1)},${h} Z`;const lab2=small?30:44;
+  const near=mean!==undefined&&med!==undefined&&Math.abs(mean-med)>0.005&&Math.abs(mean-med)<0.12;const tail=(a:number,b:number)=>{const q:string[]=[];for(let k=Math.round(a*N);k<=Math.round(b*N);k++){const t=k/N;q.push(`${t*w},${h-curve(t,skew)*h*0.92}`);}return `M${a*w},${h} L${q.join(' L')} L${b*w},${h} Z`;};
+  return <div style={{position:'absolute',left:x,top:y,width:w,height:h}}>
+    <svg width={w} height={h} style={{position:'absolute',left:0,top:0,overflow:'visible'}}><path d={area} fill={col} opacity={0.85}/>
+      {tailHi&&<path d={tail(0.62,1)} fill={RED} opacity={0.8}/>}
+      {bothTails&&<><path d={tail(0,0.3)} fill={RED} opacity={0.8}/><path d={tail(0.7,1)} fill={RED} opacity={0.8}/></>}
+      <line x1={0} y1={h} x2={w} y2={h} stroke={CREAM} strokeWidth={5}/></svg>
+    {med!==undefined&&<div style={{position:'absolute',left:med*w-3,top:h*0.02,width:6,height:h*0.98,background:GREEN,opacity:cl(f,medAt,medAt+10)}}><div style={{...lab,position:'absolute',left:near?-420:-150,width:near?410:300,textAlign:near?'right':'center',top:-lab2-14,fontSize:lab2,color:'#9fe0b8',whiteSpace:'nowrap'}}>{medLab}</div></div>}
+    {mean!==undefined&&<div style={{position:'absolute',left:mean*w-3,top:h*0.02,width:6,height:h*0.98,background:RED,opacity:cl(f,meanAt,meanAt+10)}}><div style={{...lab,position:'absolute',left:near?16:-150,width:near?420:300,textAlign:near?'left':'center',top:near?-lab2-14:-lab2*2-28,fontSize:lab2,color:'#ffb0a8',whiteSpace:'nowrap'}}>{meanLab}</div></div>}
+  </div>;};
+const Gauge:React.FC<{f:number;v:number;title:string;at?:number}>=({f,v,title,at=6})=>{const g=cl(f,at,at+40)*v/100;const R=380,cx=960,cy=760;const a=Math.PI*(1-g);
+  return <><svg width={1920} height={1080} style={{position:'absolute',left:0,top:0}}>
+    <path d={`M${cx-R},${cy} A${R},${R} 0 0 1 ${cx+R},${cy}`} stroke="rgba(255,255,255,.18)" strokeWidth={70} fill="none"/>
+    <path d={`M${cx-R},${cy} A${R},${R} 0 0 1 ${cx+R*Math.cos(a)},${cy-R*Math.sin(a)}`} stroke={GREEN} strokeWidth={70} fill="none"/></svg>
+    <div style={{...big,position:'absolute',left:0,right:0,top:cy-220,textAlign:'center',fontSize:180}}>{Math.round(g*100)}<span style={{fontSize:100}}>%</span></div>
+    <div style={{...lab,position:'absolute',left:0,right:0,top:110,textAlign:'center',fontSize:58}}>{title}</div></>;};
+const Row:React.FC<{n:number;hi:number;f:number;at?:number;y?:number;h?:number;hc?:string;lo?:string;gap?:number;hiAt?:number}>=({n,hi,f,at=4,y=820,h=240,hc=BLUE,lo='#8b919b',gap,hiAt})=>{const gp=gap??Math.min(150,1400/n);const x0=960-gp*(n-1)/2;const ha=hiAt??at+20;
+  return <>{Array.from({length:n},(_,k)=><Pic key={k} x={x0+k*gp} y={y} h={h} c={k<hi&&f>=ha+k*2?hc:lo} female={k%2===1} s={pop(f,at+k*2)}/>)}</>;};
+const Title:React.FC<{t:string;f:number;y?:number;fs?:number;at?:number}>=({t,f,y=90,fs=60,at=0})=><div style={{...lab,position:'absolute',left:0,right:0,top:y,textAlign:'center',fontSize:fs,opacity:cl(f,at,at+10)}}>{t}</div>;
+const BigT:React.FC<{t:any;f:number;at:number;y?:number;fs?:number;c?:string}>=({t,f,at,y=300,fs=200,c='#fff'})=><div style={{...big,position:'absolute',left:0,right:0,top:y,textAlign:'center',fontSize:fs,color:c,lineHeight:1.1,transform:`scale(${pop(f,at)})`}}>{t}</div>;
+const ChipC:React.FC<{t:string;f:number;at:number;y:number;c?:string;fs?:number;fg?:string}>=({t,f,at,y,c='rgba(30,30,40,.85)',fs=56,fg='#fff'})=><div style={{position:'absolute',left:0,right:0,top:y,textAlign:'center',transform:`scale(${pop(f,at)})`}}><span style={{...chip(c,fg),fontSize:fs}}>{t}</span></div>;
+const Sorted:React.FC<{vals:number[];f:number;hiK:number;hiAt:number;max:number;lab1:string;line?:number;lineLab?:string;lineAt?:number}>=({vals,f,hiK,hiAt,max,lab1,line,lineLab,lineAt=0})=>{const n=vals.length,gw=1400/n,X0=260,Y=860,H=560;
+  return <>{vals.map((v,k)=>{const g=cl(f,4+k*2,20+k*2);const hh=Math.max(6,H*v/max*g);const hi=k===hiK&&f>=hiAt;return <React.Fragment key={k}>
+    <div style={{position:'absolute',left:X0+k*gw+gw*0.15,top:Y-hh,width:gw*0.7,height:hh,background:hi?YEL:'#6f7c95',borderRadius:'8px 8px 0 0'}}/>
+    <Pic x={X0+k*gw+gw/2} y={Y-hh-4} h={70} c={hi?YEL:'#c9ced8'} o={g}/></React.Fragment>;})}
+    <div style={{position:'absolute',left:X0+hiK*gw+gw/2-200,width:400,top:Y+16,textAlign:'center',opacity:cl(f,hiAt,hiAt+8)}}><span style={{...chip(YEL,'#15131a'),fontSize:40}}>{lab1}</span></div>
+    {line!==undefined&&<div style={{position:'absolute',left:X0-20,top:Y-H*line/max,width:1440*cl(f,lineAt,lineAt+20),height:6,background:RED}}><div style={{...lab,position:'absolute',right:0,top:-62,fontSize:44,color:'#ffb0a8',whiteSpace:'nowrap'}}>{lineLab}</div></div>}</>;};
+const SieveChap:React.FC<{f:number;n:number;no:number;t:string;mood?:string;dolls?:number;cam?:number[][]}>=({f,n,no,t,mood='day',dolls=24,cam})=>{const c=cam??[[6.0,5.2,8.0],[2.6,4.0,8.8]];return <><Stage3D cam={K.camMix(c[0],c[1],f/n)} look={[0,1.4,0]} mood={mood} fov={34}><Sieve3D f={f} n={dolls}/></Stage3D>
+  <div style={{position:'absolute',left:0,right:0,top:50,textAlign:'center',transform:`scale(${pop(f,4)})`}}><span style={{...chip(YEL,'#15131a'),fontSize:52}}>ふるい{no}</span><span style={{...lab,fontSize:96,marginLeft:24,verticalAlign:'middle'}}>{t}</span></div>
+  <FHud n={[100,50,25,12,6,3][no-1]} f={f}/></>;};
+const RichRoom:React.FC<{f:number;n:number}>=({f,n})=>{const e=subAt(36,1);const w=io(f,e-60,e-6);const pos=[0,1,2,3,4,5,6,7,8].map(k=>({x:-2.4+(k%5)*1.2,z:(k<5?0.3:1.5),r:k}));
+  return <K.G>
+  <K.RoomShell w={10} d={7} h={3.4} wallL="#e9dccb" wallB="#dfe6ee" win={[-1.2,1.8]}/>
+  {pos.map(p=><K.G key={p.r} p={[p.x+(p.z>1?0.6:0),0,p.z]}><K.Doll kind={p.r%2?'w':'m'} body={[BLUE,PINK,'#9cc9a0','#e6c37a','#c9a6d6'][p.r%5]} hair="#3a2a1e" base={false} face={f>e+10?'surprise':undefined}/><K.Blob s={[0.45,0.45]} o={0.7}/></K.G>)}
+  <K.G p={[-5.2+w*4.4,0,2.6-w*0.8]} rot={-Math.PI/2*(1-w)+0.2} s={1.08}><K.Doll kind="m" suit body="#2b2b33" hair="#1a1a1a" base={false} step={f*0.25*(w<1?1:0)} glasses/><K.Blob s={[0.5,0.5]} o={0.8}/></K.G>
+  <K.B p={[-4.95,1.1,2.6]} s={[0.1,2.2,1.1]} c="#8a6a4a"/>
+  </K.G>;};
+const Seat:React.FC<{f:number;n:number}>=({f,n})=>{const m=Math.sin(f/22)*60;return <svg width={1920} height={1080} style={{position:'absolute',left:0,top:0}}>
+  <rect x={360} y={820} width={1200} height={18} fill="#9aa4b2"/>
+  <g transform={`translate(${m},0)`}><rect x={760} y={640} width={300} height={70} rx={20} fill="#4a5878"/><rect x={720} y={380} width={70} height={300} rx={24} fill="#4a5878" transform="rotate(-12 755 680)"/><rect x={860} y={710} width={30} height={110} fill="#6b7280"/>
+    <path d={`M700 860 L640 860`} stroke={YEL} strokeWidth={10}/><polygon points="630,860 660,840 660,880" fill={YEL}/><path d={`M1120 860 L1180 860`} stroke={YEL} strokeWidth={10}/><polygon points="1190,860 1160,840 1160,880" fill={YEL}/></g>
+  <g transform={`translate(${-m*0.6},0)`}><rect x={1300} y={640} width={26} height={180} fill="#6b7280" transform="rotate(20 1313 820)"/><rect x={1262} y={620} width={90} height={30} rx={8} fill="#2b2f3a"/></g>
+  <text x={1313} y={580} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={40} fill={CREAM}>ペダル</text>
+  <text x={900} y={340} textAnchor="middle" fontFamily={SANS} fontWeight={900} fontSize={44} fill={CREAM}>座席</text></svg>;};
+const EmptySeat3D:React.FC<{f:number}>=({f})=><K.G>
+  <K.BaseBoard w={12} d={9} kind="stone"/>
+  <K.G p={[0,0,0]}><K.B p={[0,0.45,0]} s={[0.9,0.12,0.9]} c="#4a5878" rough={0.6}/><K.B p={[0,1.0,-0.42]} s={[0.9,1.1,0.12]} c="#4a5878" rough={0.6}/><K.Cy p={[0,0.2,0]} r1={0.08} h={0.4} c="#6b7280"/><K.B p={[0,0.03,0]} s={[1.2,0.06,1.4]} c="#3b3f48"/>
+    {[-1,1].map(k=><K.B key={k} p={[k*0.5,0.7,-0.05]} s={[0.1,0.08,0.8]} c="#3b3f48"/>)}<K.Blob s={[1,1]} o={0.7}/></K.G>
+  {[-1,1].map(k=><K.B key={k} p={[k*0.35,0.12,1.3]} s={[0.18,0.06,0.42]} c="#2b2f3a"/>)}
+</K.G>;
+
+const SrcT={h:'厚生労働省「令和6年 国民健康・栄養調査」第14表',sl:'厚生労働省「令和7年 国民健康・栄養調査結果の概要」',inc:'国税庁「令和7年分 民間給与実態統計調査」（真ん中は分布から計算）',sav:'金融経済教育推進機構「家計の金融行動に関する世論調査 2025年」総世帯',sg:'相模ゴム工業「ニッポンのセックス 2026年版」',gz:'Ghaznavi et al. (2024) J Sex Res 61(1)',dn:'Daniels (1952) / Rose (2016) The End of Average'};
+const Scene2:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1=subAt(i,1),s2=subAt(i,2);
+  switch(i){
+  case 13:{const sp=s2>0?s2:150;return <>{Array.from({length:100},(_,k)=>{const row=Math.floor(k/25),c=k%25;const out=(row===0||row===3)&&f>=sp;return <Pic key={k} x={250+c*59} y={250+row*125} h={100} c={out?'#7e8590':(k%2?BLUE:PINK)} female={k%2===0} o={out?0.55:1} s={pop(f,row*3+c*0.4)}/>;})}
+    <div style={{position:'absolute',left:200,top:270,width:1520,height:260,border:`6px solid ${YEL}`,borderRadius:16,opacity:cl(f,s1,s1+10)}}/>
+    <div style={{position:'absolute',left:200,top:196,opacity:cl(f,s1,s1+10)}}><span style={{...chip(YEL,'#15131a'),fontSize:40}}>真ん中の50人 → 残れる</span></div>
+    <ChipC t="上の25人と下の25人 → 落ちる" f={f} at={sp} y={700} c={RED}/>
+    <FHud n={100} f={f}/></>;}
+  case 14:return <HeightPair f={f}/>;
+  case 15:return <><Ruler f={f} lo={160} hi={185} a={168} b={175} y={290} c={BLUE} title="男性（30代）" unit="cm" step={5}/><Ruler f={f} lo={145} hi={170} a={155} b={161} y={640} c={PINK} title="女性（30代）" unit="cm" step={5} at={s1>0?s1:120}/>
+    <Src t={SrcT.h+'（目安）'}/></>;
+  case 16:{const y=166+Math.sin(f/14)*6.5;return <><Ruler f={f+30} lo={160} hi={185} a={168} b={175} y={420} c={BLUE} title="男性（30代）" unit="cm" step={5} you={y+5.5}/>
+    <BigT t={<>あなたは<span style={{color:YEL}}>残った</span>？</>} f={f} at={s1>0?s1:60} y={80} fs={110}/></>;}
+  case 17:return <><Mountain f={f} skew={0} mean={0.5} med={0.5} meanAt={8} medAt={8} meanLab="平均" medLab=""/><ChipC t="平均 ＝ 真ん中（ほぼぴったり）" f={f} at={s1>0?s1:60} y={70} c={GREEN}/><Title t="身長の山" f={f} y={790} fs={46}/></>;
+  case 18:return <><Mountain f={f} skew={0} mean={0.5} meanAt={0} bothTails={f>(s1>0?s1-20:60)}/><div style={{...lab,position:'absolute',left:260,top:790,fontSize:44,opacity:cl(f,30,40)}}>とても低い人</div><div style={{...lab,position:'absolute',right:260,top:790,fontSize:44,opacity:cl(f,30,40)}}>とても高い人</div><ChipC t="左右対称" f={f} at={s1>0?s1:100} y={70} c={GREEN}/></>;
+  case 19:{const tall=cl(f,10,60);return <><Mountain f={f} skew={0} mean={0.5+0.004*tall} meanAt={0} w={1100}/>{[0,1,2].map(k=><Pic key={k} x={1440+k*90} y={740} h={260} c={YEL} s={pop(f,14+k*8)}/>)}
+    <div style={{...lab,position:'absolute',left:1400,top:770,fontSize:40,opacity:tall}}>2メートルの人</div><ChipC t="平均は、ほとんど動かない" f={f} at={s1>0?s1:90} y={70}/></>;}
+  case 20:{const sep=io(f,(s1>0?s1:40)+10,(s1>0?s1:40)+70);return <><Mountain f={f} skew={0.55*sep} mean={0.5+0.08*sep} med={0.5-0.04*sep} meanAt={0} medAt={0}/><ChipC t="この性質は、このあと壊れていく" f={f} at={(s1>0?s1:40)+30} y={70} c={RED}/></>;}
+  case 21:return <SieveRow from={100} to={50} f={f} n={n} at={12} note="ふるい1 身長：100人 → 50人"/>;
+  case 22:return <SieveChap f={f} n={n} no={2} t="睡眠" mood="night" cam={[[-6,5,8],[-3,4,9]]}/>;
+  case 23:return <><Photo src="p_8346006.jpg" f={f} n={n} dim={0.1}/><Shade side="left" o={0.75}/><div style={{position:'absolute',left:110,top:250}}><div style={{...lab,fontSize:56}}>国のおすすめの睡眠</div><div style={{...big,fontSize:200,color:YEL,lineHeight:1.1}}>6〜9<span style={{fontSize:110}}>時間</span></div></div><Src t="厚生労働省「健康づくりのための睡眠ガイド2023」"/></>;
+  case 24:return <><VBars items={[{l:'男性',v:34.6,c:BLUE,at:s1>0?s1:30},{l:'女性',v:31.4,c:PINK,at:(s1>0?s1:30)+40}]} max={45} f={f} x={560} w={800} title="睡眠が6時間に届かない人"/><Src t={SrcT.sl}/></>;
+  case 25:return <><Clip src="v_7975462.mp4" f={f} n={n}/><Shade side="top" o={0.6}/><ChipC t="3人に1人が、6時間未満" f={f} at={20} y={60} c={RED}/></>;
+  case 26:return <><Gauge f={f} v={55} title="6〜9時間 眠れている人"/><ChipC t="ほぼ、半分" f={f} at={s1>0?s1:100} y={830-140} c={GREEN}/><Src t={SrcT.sl}/></>;
+  case 27:{const sp=io(f,(s1>0?s1:80)-30,(s1>0?s1:80)+10);return <>{Array.from({length:12},(_,k)=>{const L=k<6;return <Pic key={k} x={960+(k-5.5)*110+(L?-1:1)*sp*180} y={800} h={240} c={L?BLUE:'#8a6aa8'} female={k%2===1} s={pop(f,4+k*2)}/>;})}
+    <div style={{...lab,position:'absolute',left:200,top:300,fontSize:52,opacity:sp}}>しっかり寝ている半分</div><div style={{...lab,position:'absolute',right:200,top:300,fontSize:52,opacity:sp,color:'#d9c4f0'}}>削って生きている半分</div><Title t="睡眠の「普通」は、2つに割れている" f={f} y={110} fs={58}/></>;}
+  case 28:return <><Clip src="v_7986974.mp4" f={f} n={n}/><Shade side="top" o={0.55}/><ChipC t="「昨日3時間しか寝てない」" f={f} at={14} y={60}/></>;
+  case 29:return <SieveRow from={50} to={25} f={f} n={n} at={20} note="ふるい2 睡眠：50人 → 25人"/>;
+  case 30:return <SieveChap f={f} n={n} no={3} t="年収" mood="day" cam={[[0,6.5,9],[2,4.6,8.4]]}/>;
+  case 31:{const v=Math.round(cl(f,14,50,0,487));return <><Photo src="p_31863763.jpg" f={f} n={n} dim={0.15}/><Shade side="left" o={0.8}/><div style={{position:'absolute',left:110,top:260}}><div style={{...lab,fontSize:58}}>日本の平均年収</div><div style={{...big,fontSize:230,color:YEL,lineHeight:1.1}}>{v}<span style={{fontSize:120}}>万円</span></div></div><ChipC t="過去最高" f={f} at={s1>0?s1:120} y={720} c={RED}/><Src t={SrcT.inc}/></>;}
+  case 32:return <><Sorted vals={[120,180,230,270,310,350,390,420,460,520,590,660,760,950,1400]} max={1400} f={f} hiK={7} hiAt={s1>0?s1+30:90} lab1="真ん中の人 約420万円"/><Title t="年収の順に並べると" f={f} y={80} fs={56}/></>;
+  case 33:return <><Mountain f={f} skew={1} mean={0.33} med={0.285} meanAt={4} medAt={4} meanLab="平均 487万" medLab="真ん中 420万"/><ChipC t="67万円のずれ" f={f} at={s1>0?s1:60} y={60} c={RED}/></>;
+  case 34:return <><Mountain f={f} skew={1} draw={cl(f,6,80)}/><div style={{...lab,position:'absolute',left:380,top:200,fontSize:48,opacity:cl(f,30,40)}}>左に高い山</div><div style={{...lab,position:'absolute',left:1100,top:600,fontSize:48,opacity:cl(f,(s1>0?s1:60)+20,(s1>0?s1:60)+30)}}>右に長いしっぽ →</div><Title t="年収の山" f={f} y={790} fs={44}/></>;
+  case 35:{const pull=io(f,(s1>0?s1:120),(s1>0?s1:120)+60);return <><Mountain f={f} skew={1} mean={0.29+0.05*pull} med={0.285} meanAt={0} medAt={0} w={1400}/>
+    {[{x:1300,t:'2000万'},{x:1520,t:'3000万'}].map((p,k)=><React.Fragment key={k}><Pic x={p.x} y={740} h={150} c={GOLD} s={pop(f,20+k*14)}/><div style={{...lab,position:'absolute',left:p.x-90,width:180,textAlign:'center',top:540,fontSize:40,opacity:cl(f,20+k*14,30+k*14)}}>{p.t}</div></React.Fragment>)}
+    <svg width={1920} height={1080} style={{position:'absolute',left:0,top:0,opacity:pull}}><path d={`M${260+1400*(0.29+0.05*pull)} 450 Q 900 380 1280 640`} stroke={YEL} strokeWidth={8} fill="none" strokeDasharray="18 12"/></svg>
+    <ChipC t="平均を、右に引っぱる" f={f} at={(s1>0?s1:120)+10} y={60} c={RED}/></>;}
+  case 36:{const e=s1>0?s1:150;const v=f<e?420:Math.round(cl(f,e,e+24,420,5378));return <><Stage3D cam={K.camMix([5.5,4.2,9.0],[3.0,3.0,7.6],f/n)} look={[-0.6,1.0,0.8]} mood="day" fov={36}><RichRoom f={f} n={n}/></Stage3D>
+    <div style={{position:'absolute',right:50,top:40,background:'#15171d',border:'6px solid #3b3f48',borderRadius:14,padding:'14px 30px',textAlign:'right'}}><div style={{fontFamily:SANS,fontWeight:900,fontSize:36,color:CREAM}}>この部屋の平均年収</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:110,color:f<e?'#9fe0b8':RED,lineHeight:1.05}}>{v.toLocaleString()}<span style={{fontSize:56}}>万円</span></div></div>
+    <div style={{position:'absolute',left:50,top:60,opacity:cl(f,e-50,e-36)}}><span style={{...chip(GOLD,'#15131a'),fontSize:46}}>年収5億円の人</span></div>
+    {s2>0&&<ChipC t="ほかの人の給料：＋0円" f={f} at={s2} y={820} c={RED}/>}</>;}
+  case 37:{const p=io(f,8,n-20);return <><Mountain f={f} skew={1} mean={0.33+0.3*p} med={0.285} meanAt={0} medAt={0}/><ChipC t="平均は、一部の人に連れていかれる" f={f} at={10} y={60} c={RED}/></>;}
+  case 38:return <><Row n={10} hi={4} f={f} at={4} hiAt={40}/><Title t="平均の487万円に届いている人" f={f} y={100}/><BigT t={<>10人に<span style={{color:'#9fd0ff'}}>4人</span></>} f={f} at={50} y={250} fs={170}/><Src t={SrcT.inc}/></>;
+  case 39:return <><Row n={10} hi={6} f={f} at={0} hiAt={10} hc="#8b919b" lo={BLUE}/><div style={{position:'absolute',left:960-5*140-60,top:610,width:6*140,height:14,background:YEL,borderRadius:7,opacity:cl(f,30,44)}}/><BigT t={<>平均以下は<span style={{color:YEL}}>6割</span></>} f={f} at={s1>0?s1:80} y={210} fs={150}/><Title t="少数派ではない" f={f} y={100} at={20}/></>;
+  case 40:return <><VBars items={[{l:'男性',v:510,c:BLUE,t:'約510万',at:s1>0?s1:40},{l:'女性',v:300,c:PINK,t:'約300万',at:(s1>0?s1:40)+50}]} max={600} f={f} x={560} w={800} title="真ん中の人の年収"/><Src t={SrcT.inc}/></>;
+  case 41:return <><Ruler f={f} lo={0} hi={1000} a={250} b={610} y={460} c={YEL} title="年収の「真ん中の半分」" unit="万円" step={200}/><ChipC t="この外は、ここで落ちる" f={f} at={s1>0?s1:120} y={720} c={RED}/><Src t={SrcT.inc}/></>;
+  case 42:return <><Ruler f={f} lo={0} hi={1200} a={870} b={1200} y={300} c={GOLD} title="上位10%" unit="万円" step={200} bandLab="870万円〜"/>{f>=(s1>0?s1:110)&&<><BigT t={<>1000万円超え <span style={{color:YEL}}>6.6%</span></>} f={f} at={s1>0?s1:110} y={520} fs={96}/></>}
+    {s2>0&&<><Row n={15} hi={1} f={f} at={s2} hc={GOLD} y={940-60} h={150} hiAt={s2+20}/><div style={{...lab,position:'absolute',left:0,right:0,top:660,textAlign:'center',fontSize:56,opacity:cl(f,s2+10,s2+20)}}>15人に1人</div></>}<Src t={SrcT.inc}/></>;
+  case 43:return <><Clip src="v_4232959.mp4" f={f} n={n}/><Shade side="top" o={0.6}/><ChipC t="年収1000万は「普通」？" f={f} at={14} y={60}/><ChipC t="見えているのは、しっぽの先" f={f} at={s1>0?s1:110} y={180} c={RED}/></>;
+  case 44:return <SieveRow from={25} to={12} f={f} n={n} at={6} note="ふるい3 年収：25人 → 12人"/>;
+  case 45:return <SieveChap f={f} n={n} no={4} t="貯金" mood="dusk" cam={[[7,4.8,6],[4.5,3.8,8.5]]}/>;
+  case 46:{const v=Math.round(cl(f,(s1>0?s1:80),(s1>0?s1:80)+30,0,318));return <><Photo src="p_12969339.jpg" f={f} n={n} op="50% 72%" dim={0.1}/><Shade side="left" o={0.8}/><div style={{position:'absolute',left:110,top:260}}><div style={{...lab,fontSize:56}}>20代の金融資産（平均）</div><div style={{...big,fontSize:220,color:YEL,lineHeight:1.1}}>{v}<span style={{fontSize:110}}>万円</span></div></div><Src t={SrcT.sav}/></>;}
+  case 47:return <><Piggy x={620} y={520} c="#f2a3b3" s={1.6} f={f+30} at={0}/><Piggy x={1300} y={520} c="#f2a3b3" s={1.6} f={f} at={10}/><div style={{position:'absolute',left:520,top:760}}><span style={{...chip(BLUE),fontSize:56}}>平均 318万</span></div><div style={{position:'absolute',left:1160,top:760,transform:`scale(${pop(f,16)})`}}><span style={{...chip(GREEN),fontSize:56}}>真ん中の人</span></div><div style={{...big,position:'absolute',left:1220,top:200+Math.sin(f/8)*10,fontSize:170,color:YEL}}>？</div><Title t="20代の金融資産" f={f+20} y={90} fs={56}/></>;
+  case 48:{const k=io(f,4,30);return <><Piggy x={620} y={520} c="#f2a3b3" s={1.6} f={40} at={0}/><Piggy x={1300} y={560} c="#f2a3b3" s={1.6-1.1*k} f={40} at={0}/><div style={{position:'absolute',left:520,top:760}}><span style={{...chip(BLUE),fontSize:56}}>平均 318万</span></div><BigT t="50万円" f={f} at={20} y={240} fs={150} c={YEL}/><div style={{position:'absolute',left:1160,top:760}}><span style={{...chip(GREEN),fontSize:56}}>真ん中の人</span></div></>;}
+  case 49:return <><Piggy x={620} y={520} c="#f2a3b3" s={1.6} f={40} at={0}/><Piggy x={1300} y={600} c="#f2a3b3" s={0.5} f={40} at={0}/><div style={{position:'absolute',left:520,top:760}}><span style={{...chip(BLUE),fontSize:56}}>318万</span></div><div style={{position:'absolute',left:1220,top:760}}><span style={{...chip(GREEN),fontSize:56}}>50万</span></div><BigT t={<><span style={{color:YEL}}>6分の1</span>以下</>} f={f} at={10} y={110} fs={130}/></>;
+  case 50:return <><Row n={9} hi={9} f={f} at={4} hiAt={0} hc={BLUE} lo={BLUE}/>{[0,3,6].map(k=>{const g=cl(f,40+k*4,50+k*4);return <div key={k} style={{position:'absolute',left:960+(k-4)*150-60,top:560,width:120,textAlign:'center',opacity:g}}><span style={{...chip('#7e8590'),fontSize:40,padding:'4px 12px'}}>0円</span></div>;})}
+    <BigT t={<>3人に<span style={{color:YEL}}>1人</span>はゼロ</>} f={f} at={70} y={180} fs={120}/><Title t="20代　金融資産を持っていない 30.5%" f={f} y={80} fs={48}/><Src t={SrcT.sav}/></>;
+  case 51:return <><Clip src="v_11099870.mp4" f={f} n={n}/><Shade side="top" o={0.6}/><ChipC t="毎日の出し入れ分は、数えない" f={f} at={14} y={60}/><ChipC t="それを除くと、蓄えがない" f={f} at={s1>0?s1:120} y={180} c={RED}/></>;
+  case 52:return <><Sorted vals={[0,0,0,10,30,50,90,150,260,600,1700]} max={1800} f={f} hiK={5} hiAt={30} lab1="真ん中 50万" line={318} lineLab="平均 318万" lineAt={60}/><Title t="20代を、貯金の順に並べると" f={f} y={80} fs={54}/><ChipC t="平均を持っていたら、かなり上のほう" f={f} at={110} y={170} c={RED} fs={46}/></>;
+  case 53:return <><VBars items={[{l:'20代 平均',v:318,c:BLUE,t:'318万',at:6},{l:'20代 真ん中',v:50,c:GREEN,t:'50万',at:14},{l:'30代 平均',v:898,c:BLUE,t:'898万',at:s1>0?s1-40:120},{l:'30代 真ん中',v:200,c:GREEN,t:'200万',at:s1>0?s1-30:130}]} max={950} f={f} x={260} w={1400} bw={200} title="平均と真ん中" fs={56}/><Src t={SrcT.sav}/></>;
+  case 54:return <><Mountain f={f} skew={1} col="rgba(143,179,201,.35)" w={1400}/><Mountain f={f} skew={1} draw={cl(f,10,60)} col={GOLD} x={260} w={1700} h={560}/><div style={{...lab,position:'absolute',left:1150,top:700,fontSize:46,opacity:cl(f,s1>0?s1:70,(s1>0?s1:70)+10)}}>貯金の山は、もっと右へ →</div><Title t="お金は、お金のある所で増える" f={f} y={70} fs={54}/></>;
+  case 55:return <SieveRow from={12} to={6} f={f} n={n} at={s1>0?s1-20:100} note="ふるい4 貯金：12人 → 6人"/>;
+  case 56:return <SieveChap f={f} n={n} no={5} t="恋人" mood="dusk" cam={[[-7,4.6,6],[-4,3.8,8.5]]}/>;
+  case 57:return <><Clip src="v_4290200.mp4" f={f} n={n}/><Shade side="top" o={0.55}/><ChipC t="「普通は、恋人くらいいる」？" f={f} at={14} y={60}/></>;
+  case 58:return <><VBars items={[{l:'男性',v:28.5,c:BLUE,at:60},{l:'女性',v:37.9,c:PINK,at:120}]} max={50} f={f} x={560} w={800} title="結婚していない人で、恋人がいる"/><Src t={SrcT.sg}/></>;
+  case 59:return <><Row n={3} hi={1} f={f} at={4} hiAt={20} hc={PINK} h={300} gap={260}/><div style={{...big,position:'absolute',left:960-260-60,top:380,fontSize:110,color:PINK,opacity:cl(f,24,34)}}>♥</div><BigT t={<>恋人のいる独身は<span style={{color:YEL}}>少数派</span></>} f={f} at={s1>0?s1:80} y={110} fs={100}/></>;
+  case 60:return <><Grid n={51} f={f} hc="#7e8590" c={PINK} x={680} y={190}/><BigT t="51%" f={f} at={40} y={300} fs={160} c={YEL}/><Title t="20代　恋人がいない" f={f} y={80} fs={56}/><Src t={SrcT.sg}/></>;
+  case 61:return <><Doc t="20〜49歳の約8,000人に調査" s="東京大学などの研究チーム（2022年の全国調査）" c={NAVY} f={f} at={6} x={460} y={280} w={1000}/><Src t={SrcT.gz}/></>;
+  case 62:return <><VBars items={[{l:'男性',v:44.5,c:BLUE,at:s1>0?s1:90},{l:'女性',v:45.3,c:PINK,at:(s1>0?s1:90)+40}]} max={60} f={f} x={560} w={800} title="この1年、パートナーが0人"/><Src t={SrcT.gz}/></>;
+  case 63:return <><Row n={6} hi={6} f={f} at={0} hiAt={0} hc={BLUE} lo={BLUE} h={260}/>{[1,4].map(k=><div key={k} style={{position:'absolute',left:960+(k-2.5)*150-50,top:540,width:100,textAlign:'center',transform:`scale(${pop(f,10+k*3)})`}}><span style={{...chip(GOLD,'#15131a'),fontSize:34,padding:'4px 10px'}}>既婚</span></div>)}<ChipC t="結婚している人も、含めて" f={f} at={20} y={180}/></>;
+  case 64:return <><Row n={2} hi={1} f={f} at={s1>0?s1:90} hiAt={(s1>0?s1:90)+10} hc="#7e8590" lo={BLUE} h={300} gap={300}/><Title t="20代の男性" f={f} y={80} fs={56}/><BigT t="55%" f={f} at={10} y={170} fs={200} c={YEL}/><Src t={SrcT.gz}/></>;
+  case 65:return <><Clip src="v_6444411.mp4" f={f} n={n}/><Shade side="top" o={0.55}/><ChipC t="クリスマスの街は、恋人だらけ？" f={f} at={14} y={60}/><ChipC t="いる人だけが、街に出てくる" f={f} at={s1>0?s1:80} y={180} c={RED}/></>;
+  case 66:return <SieveRow from={6} to={3} f={f} n={n} at={s1>0?s1-30:90} note="ふるい5 恋人：6人 → 3人"/>;
+  case 67:return <SieveChap f={f} n={n} no={6} t="経験人数" mood="night" dolls={6} cam={[[0,6.5,8.5],[-2.5,4.2,8.5]]}/>;
+  case 68:return <><VBars items={[{l:'男性',v:13.31,c:BLUE,t:'13.3人',at:s1>0?s1-20:110},{l:'女性',v:6.38,c:PINK,t:'6.4人',at:(s1>0?s1:130)+10}]} max={16} f={f} x={560} w={800} title="経験人数の平均（経験のある人）"/><Src t={SrcT.sg}/></>;
+  case 69:{const c=Math.min(13,Math.floor(f/6));return <>{Array.from({length:13},(_,k)=><Pic key={k} x={960+(k-6)*110} y={820} h={220} c={k<c?BLUE:'rgba(0,0,0,0)'} s={pop(f,k*6)}/>)}<BigT t={`${c}人`} f={f} at={0} y={200} fs={180} c={YEL}/><ChipC t="多い？少ない？" f={f} at={s1>0?s1:50} y={90}/></>;}
+  case 70:return <><VBars items={[{l:'男 平均',v:13.31,c:BLUE,t:'13.3人',at:4},{l:'男 真ん中',v:4,c:GREEN,t:'4人',at:s1>0?s1+10:80},{l:'女 平均',v:6.38,c:PINK,t:'6.4人',at:10},{l:'女 真ん中',v:3,c:GREEN,t:'3人',at:s1>0?s1+40:110}]} max={15} f={f} x={260} w={1400} bw={200} fs={60} title="平均と、ちょうど真ん中の人"/><Src t={SrcT.sg+' ／ '+SrcT.gz}/></>;
+  case 71:return <><VBars items={[{l:'年収',v:1.16,c:'#8fb3c9',t:'1.2倍',at:6},{l:'経験人数（男）',v:3.3,c:RED,t:'3.3倍',at:30}]} max={3.6} f={f} x={560} w={800} title="平均は、真ん中の何倍？"/></>;
+  case 72:return <><Mountain f={f} skew={1} tailHi={f>(s1>0?s1:30)} med={0.17} mean={0.5} meanAt={(s2>0?s2:80)} medAt={0}/><div style={{...lab,position:'absolute',left:1200,top:600,fontSize:44,opacity:cl(f,(s1>0?s1:30),(s1>0?s1:30)+10)}}>ごく一部の、とても多い人</div></>;
+  case 73:{const k=cl(f,(s1>0?s1:120),(s1>0?s1:120)+12);return <><Grid n={0} f={f} x={420} y={150} c="#8b919b"/><Pic x={1500} y={760} h={360} c={GOLD} s={pop(f,30)}/><div style={{...lab,position:'absolute',left:1380,top:330,fontSize:40,opacity:cl(f,34,44)}}>経験100人の人</div><BigT t={<>平均 <span style={{color:YEL}}>＋1人</span></>} f={f} at={s1>0?s1:120} y={830-160} fs={110}/></>;}
+  case 74:return <><Ruler f={f} lo={0} hi={20} a={4} b={13.3} y={440} c="rgba(255,210,90,.35)" title="" unit="人" step={4} fmt={(v)=>String(Math.round(v))} you={7} bandLab=" "/><div style={{...lab,position:'absolute',left:0,right:0,top:180,textAlign:'center',fontSize:50}}>男性の経験人数</div><div style={{position:'absolute',left:300+4/20*1320-3,top:380,width:6,height:180,background:GREEN}}/><div style={{position:'absolute',left:300+13.3/20*1320-3,top:380,width:6,height:180,background:RED}}/>
+    <div style={{...lab,position:'absolute',left:300+4/20*1320-100,width:200,textAlign:'center',top:300,fontSize:40,color:'#9fe0b8'}}>真ん中 4</div><div style={{...lab,position:'absolute',left:300+13.3/20*1320-100,width:200,textAlign:'center',top:300,fontSize:40,color:'#ffb0a8'}}>平均 13</div>
+    <ChipC t="平均より少ない、でも真ん中より多い" f={f} at={s1>0?s1:90} y={110} c={RED} fs={48}/></>;
+  case 75:return <><Ruler f={f} lo={0} hi={20} a={1} b={10} y={300} c={BLUE} title="男性" unit="人" step={5}/><Ruler f={f} lo={0} hi={20} a={1} b={6} y={640} c={PINK} title="女性" unit="人" step={5} at={60}/><Src t={SrcT.gz+'（四分位）'}/></>;
+  case 76:{const d=cl(f,(s1>0?s1:180),(s1>0?s1:180)+40);return <><div style={{position:'absolute',left:200,top:560,width:1520,height:14,background:'repeating-linear-gradient(90deg,#c49565 0 30px,transparent 30px 44px)'}}/>
+    {Array.from({length:12},(_,k)=>{const edge=k<2||k>9;return <Pic key={k} x={360+k*110} y={540+(edge?d*300:0)} h={160} c={edge?'#7e8590':(k%2?BLUE:PINK)} female={k%2===0} o={edge?1-d*0.7:1}/>;})}
+    <div style={{position:'absolute',left:120,top:120}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:46}}>経験なし　男19.8%・女15.3%</span></div><div style={{position:'absolute',right:120,top:250,opacity:cl(f,(s1>0?s1:180)-20,(s1>0?s1:180))}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:46}}>とても多い人</span></div><Src t={SrcT.gz}/></>;}
+  case 77:return <SieveRow from={3} to={1} f={f} n={n} at={10} half note="ふるい6 経験人数：3人 → 1〜2人"/>;
+  case 78:return <><Stage3D cam={K.camMix([0,7.5,7.5],[3.2,4.4,7.8],f/n)} look={[0,1.5,0]} mood="dusk" fov={34}><Sieve3D f={f} n={1}/></Stage3D><ChipC t="6つのふるいが、終わった" f={f} at={8} y={60}/></>;
+  case 79:return <SieveRow from={2} to={1} f={f+60} n={n} at={0} half note="残ったのは、1人か2人"/>;
+  case 80:{const sp=f<(s1>0?s1+30:80);const d=sp?(2+Math.floor(f/3)%97):64;return <><div style={{...lab,position:'absolute',left:0,right:0,top:110,textAlign:'center',fontSize:60}}>6つ全部で真ん中に残れるのは</div>
+    <div style={{...big,position:'absolute',left:0,right:0,top:230,textAlign:'center',fontSize:300,lineHeight:1,transform:`scale(${sp?1:pop(f,(s1>0?s1+30:80))})`}}><span style={{color:YEL,display:'inline-block',minWidth:340}}>{d}</span><span style={{fontSize:150}}>人に1人</span></div>
+    <ChipC t="ざっくり" f={f} at={(s1>0?s1+40:90)} y={640} c={RED}/></>;}
+  case 81:return <><div style={{...big,position:'absolute',left:0,right:0,top:260,textAlign:'center',fontSize:150}}>{[0,1,2,3,4,5].map(k=><span key={k} style={{display:'inline-block',transform:`scale(${pop(f,6+k*10)})`}}>{k?'×':''}2</span>)}<span style={{display:'inline-block',transform:`scale(${pop(f,72)})`,color:YEL}}>＝64</span></div>
+    <Title t="どのふるいでも、およそ半分が残るとして" f={f} y={110} fs={50}/><ChipC t="ふるい同士の関係は無視した、大ざっぱな計算" f={f} at={s1>0?s1:140} y={620} fs={44}/></>;
+  case 82:return <><Clip src="v_14952031.mp4" f={f} n={n} rate={0.8}/><Shade side="top" o={0.55}/><ChipC t="あなたは、いくつ残れた？" f={f} at={14} y={60}/></>;
+  case 83:return <><Row n={14} hi={1} f={f} at={0} hiAt={0} hc={YEL} lo="#8b919b" h={150} y={800}/><BigT t={<>悪いのは、<span style={{color:RED}}>平均</span>のほう</>} f={f} at={40} y={260} fs={120}/><Title t="落ちた理由は、あなたではなく" f={f} y={110} fs={56} at={6}/></>;
+  case 84:return <>{[{t:'年収',x:120},{t:'貯金',x:700},{t:'経験人数',x:1280}].map((m,k)=><React.Fragment key={k}><Mountain f={f} skew={1} x={m.x} y={330} w={520} h={360} small mean={0.25+0.2*io(f,20+k*20,70+k*20)} med={0.2} meanAt={10+k*14} medAt={10+k*14} col={['#8fb3c9',GOLD,'#c9a6d6'][k]}/><div style={{...lab,position:'absolute',left:m.x,width:520,top:720,textAlign:'center',fontSize:48}}>{m.t}</div></React.Fragment>)}<ChipC t="平均は、しっぽに引っぱられた数字" f={f} at={s1>0?s1:100} y={110} c={RED}/></>;
+  case 85:return <><Photo src="p_30313153.jpg" f={f} n={n} dim={0.25}/><Shade o={0.35}/><Pic x={960} y={800} h={480} c="rgba(255,255,255,.55)"/><BigT t={<>平均 ＝ <span style={{color:YEL}}>誰でもない人</span></>} f={f} at={30} y={110} fs={110}/></>;
+  case 86:return <><Stage3D cam={K.camMix([-6,3,10],[-2,2.6,8.6],f/n)} look={[0,1.3,0]} mood="dusk" fov={36}><Hangar f={f}/></Stage3D><div style={{position:'absolute',left:60,top:50,opacity:cl(f,8,22)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:50}}>1950年 アメリカ空軍</span></div></>;
+  case 87:return <><Photo src="p_39610708.jpg" f={f} n={n} dim={0.1}/><Shade side="top" o={0.55}/><ChipC t="「平均に合わせた操縦席」を、やめた" f={f} at={s1>0?s1:100} y={60}/><Src t={SrcT.dn}/></>;
+  case 88:return <><Seat f={f} n={n}/><ChipC t="1人ずつの体に合わせて、動かせる" f={f} at={10} y={90}/><ChipC t="今の車の座席も、同じ考え方" f={f} at={s1>0?s1:150} y={190} c={GREEN}/></>;
+  case 89:return <><Stage3D cam={K.camMix([4.5,2.4,9.2],[-3.5,2.4,9.2],f/n)} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vary/></Stage3D><ChipC t="1人ひとりに合わせる" f={f} at={10} y={60}/><ChipC t="成績は、上がっていったという" f={f} at={s1>0?s1:100} y={170} c={GREEN} fs={48}/><Src t={SrcT.dn}/></>;
+  case 90:return <><Stage3D cam={K.camMix([3.5,2.6,4.2],[1.2,1.8,3.6],f/n)} look={[0,0.8,0]} mood="stage" fov={34}><EmptySeat3D f={f}/></Stage3D><ChipC t="誰も座れない「普通」という座席" f={f} at={s1>0?s1:100} y={60}/></>;
+  case 91:return <><div style={{position:'absolute',left:0,right:0,top:300,display:'flex',justifyContent:'center',gap:22}}>{SIEVES.map((t,k)=><div key={k} style={{transform:`scale(${pop(f,6+k*7)})`}}><span style={{...chip(k===5?PINK:YEL,'#15131a'),fontSize:52}}><span style={{opacity:.6,marginRight:8}}>{k+1}</span>{t}</span></div>)}</div>
+    <BigT t={<>いくつ<span style={{color:YEL}}>残れた</span>？</>} f={f} at={50} y={480} fs={130}/><ChipC t="コメントで教えてください" f={f} at={s1>0?s1:100} y={720} c={RED}/></>;
+  case 92:return <><Pic x={960} y={720} h={440} c={YEL} s={pop(f,4)}/><BigT t={<>ここまで残ったあなたは<br/><span style={{color:YEL}}>かなりの少数派</span></>} f={f} at={20} y={70} fs={92}/><div style={{position:'absolute',left:0,right:0,top:770,textAlign:'center',transform:`scale(${pop(f,s1>0?s1:120)})`}}><span style={{...chip('#e03a3a'),fontSize:58}}>チャンネル登録</span><span style={{marginLeft:24,...chip('rgba(30,30,40,.85)'),fontSize:58}}>👍 高評価</span></div></>;
+  case 93:return <><Stage3D cam={K.camMix([0,2.8,8.8],[0,4.0,12.5],f/n)} look={[0,1.3,0]} mood="dusk" fov={36}><Hangar f={f} vary/></Stage3D><div style={{...big,position:'absolute',left:0,right:0,top:120,textAlign:'center',fontSize:96,opacity:cl(f,s1>0?s1:50,(s1>0?s1:50)+14)}}>また次のネタバレで</div></>;
+  }return null;};
 
 // ---------- 各シーン ----------
 const MAP=[0,4,101,5,103,1,2,3,7,8,9,10,11];
-const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const j=MAP[i];const n=T[i].frames;const s1=subAt(i,1),s2=subAt(i,2),s3=subAt(i,3);
+const Scene:React.FC<{i:number;f:number}>=({i,f})=>{if(i>=13)return <Scene2 i={i} f={f}/>;const j=MAP[i];const n=T[i].frames;const s1=subAt(i,1),s2=subAt(i,2),s3=subAt(i,3);
   switch(j){
   case 100:{const cam=K.camMix([0,3.0,10.0],[0,2.6,8.6],f/n);return <><Stage3D cam={cam} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vanish={0} fast/></Stage3D>
     <AbsoluteFill style={{background:`rgba(15,15,20,${0.45*cl(f,22,34)})`}}/>
@@ -259,7 +450,7 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const j=MAP[i];const n=T[i].
     <FHud n={100} f={f}/></>;}
   }return null;};
 
-const IS3D=(i:number)=>[0,1,3].includes(i);
+const IS3D=(i:number)=>[0,1,3,22,30,36,45,56,67,78,86,89,90,93].includes(i);
 const XF=14;
 const Layer:React.FC<{i:number;f:number}>=({i,f})=><AbsoluteFill>
   <Back c={bg25(i)} f={START[i]+f} seed={i}/>
