@@ -174,8 +174,18 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1
     <Calc x={750} y={150} disp={d} f={f} at={2} press={Math.floor(f/9)%16}/>
     <div style={{position:'absolute',left:170,top:330,transform:`scale(${pop(f,s1)})`,transformOrigin:'0 0'}}><span style={{...chip(YEL,'#15131a'),fontSize:56}}>電卓を用意</span></div>
     <div style={{position:'absolute',left:1260,top:330,opacity:cl(f,10,20)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:48}}>第3章で計算</span></div></>;}
-  case 9:return <>{[0,1,2].map(k=><Passbook key={k} x={420+k*540} y={560} s={1.25} c={PEOPLE[k].c} name={PEOPLE[k].n} f={f} at={2+k*5} bal={null} rot={(k-1)*3}/>)}
-    <div style={{...big,position:'absolute',left:0,right:0,top:120,textAlign:'center',fontSize:110,opacity:cl(f,14,26)}}>最初に空になるのは？</div></>;
+  case 9:{// シネマティック3D：夜の机に3冊の通帳、低い位置からゆっくり寄る
+    const t=io(f,0,n);const cam=[Math.sin(-0.5+0.35*t)*3.6*(1-0.25*t),1.35-0.25*t,Math.cos(-0.5+0.35*t)*3.6*(1-0.25*t)];const look=[0,0.82,0];
+    const P=[[-0.75,0.1],[0,-0.05],[0.75,0.1]];
+    return <><Stage3D cam={cam} look={look} mood="night" fov={30}>
+      <K.BaseBoard w={10} d={8}/><K.Rug p={[0,0,0]} s={[5,3.4]} c="#6a5a7a"/>
+      <K.Table p={[0,0,0]} r={1.4} s={1}/>
+      <K.Lamp p={[-1.05,0.76,-0.55]} s={1.1} on/>
+      {P.map(([x,z],k)=><React.Fragment key={k}><K.B p={[x,0.8,z]} s={[0.5,0.035,0.36]} c={PEOPLE[k].c} rad={0.015} r={[0,(k-1)*0.18,0]}/><K.B p={[x,0.82,z-0.12]} s={[0.5,0.004,0.025]} c="#d9b35a" rad={0} r={[0,(k-1)*0.18,0]}/></React.Fragment>)}
+      <K.Coins p={[0.2,0.76,0.55]} s={0.35} n={5}/>
+    </Stage3D>
+    {P.map(([x,z],k)=>{const q=K.proj3(cam,look,30,[x,0.82,z]);return <div key={k} style={{position:'absolute',left:q[0]-120,top:q[1]+40,width:240,textAlign:'center',opacity:cl(f,10+k*8,20+k*8)}}><span style={{...chip(PEOPLE[k].c),fontSize:40}}>{PEOPLE[k].n}</span></div>;})}
+    <div style={{...big,position:'absolute',left:0,right:0,top:90,textAlign:'center',fontSize:100,opacity:cl(f,14,26)}}>最初に空になるのは？</div></>;}
   case 10:{const docs=[['家計調査','総務省','#5c7fb0'],['年金の統計','厚生労働省・日本年金機構','#8a6aa8'],['生命表','厚生労働省','#4f9a7c']];const out=io(f,n-80,n-56);return <>
     {docs.map((d,k)=><div key={k} style={{position:'absolute',left:110+k*580,top:290-out*700,width:540,height:300,opacity:1-cl(f,n-80,n-64),transform:`scale(${pop(f,2+k*12)}) rotate(${(k-1)*3}deg)`,...card}}>
       <div style={{height:24,background:d[2],borderRadius:'18px 18px 0 0'}}/>
@@ -203,14 +213,18 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1
   case 16:{const D=[['0円',12.8],['〜300万',11.6],['〜700万',10.8],['〜1500万',15.2],['〜3000万',20.4],['3000万〜',27.2]];return <>
     <VBars items={D.map(([l,v],k)=>({l:l as string,v:v as number,c:k===5?RED:k===0?'#9aa0aa':BLUE,at:k*5}))} max={30} f={f} x={220} y={240} w={1480} h={540} bw={170} title="60代・二人以上の貯蓄（割合）" fs={54}/>
     <Src t="金融経済教育推進機構「家計の金融行動に関する世論調査2025」より作成"/></>;}
-  case 17:{const tilt=io(f,s1,s1+30,0,1);return <>
-    <svg style={{position:'absolute',left:0,top:0}} width={1920} height={1080}>
-      <polygon points="960,820 900,900 1020,900" fill="#8a5f3a"/>
-      <g transform={`rotate(${tilt*9} 960 815)`}><rect x={300} y={800} width={1320} height={22} rx={10} fill={CREAM}/></g></svg>
-    {Array.from({length:7},(_,k)=>{const x=360+k*120;const dy=(x-960)*Math.tan(tilt*9*Math.PI/180);return <HouseIcon key={k} x={x} y={800+dy} w={100} s={pop(f,4+k*2)}/>;})}
-    {(()=>{const x=1480;const dy=(x-960)*Math.tan(tilt*9*Math.PI/180);return <><HouseIcon x={x} y={800+dy} w={220} c="#ffe7a0" roof="#b8862b" s={pop(f,s1)}/>
-      <div style={{position:'absolute',left:x-200,top:800+dy-430,width:400,textAlign:'center',transform:`scale(${pop(f,s1+6)})`}}><span style={{...chip(RED),fontSize:40}}>年収1200万円以上</span><div style={{...big,fontSize:84,color:YEL,whiteSpace:'nowrap'}}>平均5635万</div></div></>;})()}
-    <div style={{...lab,position:'absolute',left:120,top:150,fontSize:60,opacity:cl(f,0,10)}}>上の一握りが、平均を引っぱる</div>
+  case 17:{// シネマティック3D：夕暮れの住宅街。小さな家の列の奥に、1軒だけ大きな家
+    const t=io(f,0,n);const cam=[-6.0+6.5*t,1.4+0.9*t,9.5-1.5*t];const look=[-2.5+5.5*t,1.3+0.7*t,-1.0];
+    return <><Stage3D cam={cam} look={look} mood="dusk" fov={34} area={16}>
+      <K.BaseBoard w={20} d={10} kind="grass"/><K.Road p={[0,0,1.6]} rot={Math.PI/2} len={20} w={1.8}/>
+      {Array.from({length:7},(_,k)=><K.House key={k} p={[-7.2+k*1.7,0,-0.6]} s={0.55} c={['#f3e3c3','#e8d6c0','#f0e6d2'][k%3]} lit={k%2===0} chimney={false}/>)}
+      <K.House p={[5.6,0,-1.6]} s={1.9} c="#fff1c9" roof="#b8862b" lit/>
+      <K.Coins p={[3.9,0,0.2]} s={0.9} n={9}/><K.Coins p={[4.6,0,0.6]} s={0.9} n={12}/>
+      {[-4.5,0.5].map((x,k)=><K.StreetLamp key={k} p={[x,0,2.7]} on s={0.9}/>)}
+      <K.Tree p={[-8.6,0,-1.4]} s={1.2}/><K.Tree p={[8.4,0,-2.2]} s={1.3}/>
+    </Stage3D>
+    {(()=>{const q=K.proj3(cam,look,34,[5.6,4.4,-1.6]);return <div style={{position:'absolute',left:q[0]-260,top:Math.max(40,q[1]-150),width:520,textAlign:'center',opacity:cl(f,s1,s1+12)}}><span style={{...chip(RED),fontSize:40}}>年収1200万円以上</span><div style={{...big,fontSize:84,color:YEL,whiteSpace:'nowrap'}}>平均5635万</div></div>;})()}
+    <div style={{...lab,position:'absolute',left:90,top:70,fontSize:58,opacity:cl(f,0,10)}}>上の一握りが、平均を引っぱる</div>
     <Src t="金融経済教育推進機構「家計の金融行動に関する世論調査2025」年収別"/></>;}
   case 18:{const v=io(f,10,40,700,2683);const a=-80+160*(v/3000);return <>
     <svg style={{position:'absolute',left:560,top:180}} width={800} height={480} viewBox="0 0 800 480">
@@ -485,7 +499,7 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1
 const PersonMini:React.FC<{k:number}>=({k})=><div style={{display:'flex',alignItems:'center',gap:20}}><div style={{position:'relative',width:120,height:200}}>{k===1?<><Pic x={40} y={200} h={180} c={BLUE}/><Pic x={95} y={200} h={160} c={PINK} female/></>:<Pic x={60} y={200} h={190} c={PEOPLE[k].c} female={PEOPLE[k].f}/>}</div>
   <div><div style={{...lab,fontSize:56}}>{PEOPLE[k].n}</div><div style={{fontFamily:SANS,fontWeight:900,fontSize:40,color:CREAM}}>{PEOPLE[k].sub}</div></div></div>;
 
-const IS3D=(i:number)=>[4,40,64,70,81,98].includes(i);
+const IS3D=(i:number)=>[4,9,17,40,64,70,81,98].includes(i);
 const FULL=(i:number)=>[3,13,26,55,68,78,89,0,1].includes(i)||IS3D(i)||[24,38,56,66,75,10,83,84,85,86,87].includes(i);
 const hudN=(i:number)=>i>75?5:i>66?4:i>56?3:i>38?2:i>24?1:0;
 export const Ep24:React.FC=()=>{const F=useCurrentFrame();let i=0;while(i<T.length-1&&F>=START[i+1])i++;const f=F-START[i];
