@@ -144,14 +144,14 @@ const Plane3D:React.FC<{p:number[];prop:number}>=({p,prop})=><K.G p={p} rot={-0.
   {[-1,1].map(k=><React.Fragment key={k}><K.Cy p={[k*1.0,0.55,1.0]} r1={0.04} h={0.9} c="#4b4a52"/><K.Cy p={[k*1.0,0.18,1.0]} r1={0.18} h={0.12} r={[0,0,Math.PI/2]} c="#2b2a30"/></React.Fragment>)}
   <K.Blob p={[0,0,0]} s={[2.6,2.0]} o={0.7}/></K.G>;
 const PILOTS=Array.from({length:21},(_,k)=>({x:-3+(k%7)*1.0,z:1.0+Math.floor(k/7)*1.0,ord:(k*7+3)%21}));
-const Hangar:React.FC<{f:number;vanish?:number}>=({f,vanish=-1})=><>
+const Hangar:React.FC<{f:number;vanish?:number;fast?:boolean}>=({f,vanish=-1,fast=false})=><>
   <K.BaseBoard w={16} d={11} kind="stone"/>
   <K.B p={[-6,3,-4.6]} s={[4,6,0.3]} c="#9aa49a"/><K.B p={[6,3,-4.6]} s={[4,6,0.3]} c="#9aa49a"/><K.B p={[0,5.4,-4.6]} s={[8,1.2,0.3]} c="#8a948a"/>
   {[-6,-2,2,6].map(x=><K.B key={x} p={[x,6.1,0]} s={[0.25,0.25,9.6]} c="#5b6066"/>)}
   {[-3,0,3].map(z=><K.B key={z} p={[0,6.1,z]} s={[16,0.2,0.2]} c="#5b6066"/>)}
   {[-8,8].map(x=><K.B key={x} p={[x,3,0]} s={[0.3,6,9.4]} c="#a3ab9f"/>)}
   <Plane3D p={[0.6,0,-2.2]} prop={f*0.06}/>
-  {PILOTS.map((d,k)=>{const t=vanish<0?1:1-io(f,vanish+d.ord*4,vanish+d.ord*4+16);if(t<=0.01)return null;
+  {PILOTS.map((d,k)=>{const st=fast?1.2:4,du=fast?10:16;const t=vanish<0?1:1-io(f,vanish+d.ord*st,vanish+d.ord*st+du);if(t<=0.01)return null;
     return <K.G key={k} p={[d.x,0,d.z]} s={t}><K.Doll kind="m" body={OLIVE} hair="#3a2a1e" base={false}/><K.Blob s={[0.45,0.45]} o={0.8}/></K.G>;})}
 </>;
 // ふるい（3D）
@@ -175,8 +175,24 @@ const PARTS=['身長','胸まわり','袖丈','股下','胴まわり','6','7','8
 const SIEVES=['年収','貯金','身長','睡眠','恋人','経験人数'];
 
 // ---------- 各シーン ----------
-const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1=subAt(i,1),s2=subAt(i,2),s3=subAt(i,3);
-  switch(i){
+const MAP=[100,101,5,103,0,1,2,3,7,8,9,10,11];
+const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const j=MAP[i];const n=T[i].frames;const s1=subAt(i,1),s2=subAt(i,2),s3=subAt(i,3);
+  switch(j){
+  case 100:{const cam=K.camMix([0,3.0,10.0],[0,2.6,8.6],f/n);return <><Stage3D cam={cam} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vanish={0} fast/></Stage3D>
+    <AbsoluteFill style={{background:`rgba(15,15,20,${0.45*cl(f,22,34)})`}}/>
+    <div style={{...lab,position:'absolute',left:0,right:0,top:140,textAlign:'center',fontSize:64,opacity:cl(f,2,12)}}>平均的な人間</div>
+    <div style={{...big,position:'absolute',left:0,right:0,top:230,textAlign:'center',fontSize:330,lineHeight:1,color:'#ff6a5c',transform:`scale(${pop(f,24)})`}}>0人</div>
+    <div style={{position:'absolute',left:0,right:0,top:620,textAlign:'center',transform:`scale(${pop(f,40)})`}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:52}}>4,063人を調べた結果</span></div></>;}
+  case 101:{return <>
+    {Array.from({length:100},(_,k)=>{const r=Math.floor(k/25),c=k%25;const you=k===62;const at=r*3+c*0.4;
+      return <Pic key={k} x={250+c*59} y={360+r*112} h={100} c={you?YEL:(k%2?BLUE:PINK)} female={k%2===0} o={cl(f,at,at+8)} s={you?1+0.12*Math.abs(Math.sin(f/8)):1}/>;})}
+    <div style={{position:'absolute',left:250+12*59-70,top:228+2*112,transform:`scale(${pop(f,20)})`}}><span style={{...chip(YEL,'#15131a'),fontSize:40}}>あなた</span></div>
+    <div style={{...big,position:'absolute',left:0,right:0,top:60,textAlign:'center',fontSize:130,transform:`scale(${pop(f,s1>0?s1:40)})`}}>あなたは<span style={{color:YEL}}>普通</span>？</div></>;}
+  case 103:{const sp=f<(s2>0?s2:n-40);const d=sp?(2+Math.floor(f/3)%97):'？';return <>
+    <div style={{...lab,position:'absolute',left:0,right:0,top:110,textAlign:'center',fontSize:60}}>6つ全部で真ん中に残れるのは</div>
+    <div style={{...big,position:'absolute',left:0,right:0,top:230,textAlign:'center',fontSize:300,lineHeight:1}}><span style={{color:YEL,display:'inline-block',minWidth:340}}>{d}</span><span style={{fontSize:150}}>人に1人</span></div>
+    <div style={{position:'absolute',left:0,right:0,top:640,textAlign:'center',transform:`scale(${pop(f,s2>0?s2:n-40)})`}}><span style={{...chip(RED),fontSize:56}}>答えは動画の最後で</span></div>
+    <div style={{position:'absolute',left:0,right:0,top:560,textAlign:'center',opacity:cl(f,10,20)*(f<(s2>0?s2:n-40)?1:0)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:44}}>予想をコメントに</span></div></>;}
   case 0:{const cam=K.camMix([-6.5,2.6,9.5],[4.5,2.2,8.6],f/n);return <><Stage3D cam={cam} look={[0,1.3,0]} mood="day" fov={36}><Hangar f={f}/></Stage3D>
     <div style={{position:'absolute',left:60,top:50,transform:`scale(${pop(f,6)})`,transformOrigin:'0 0'}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:50}}>1950年 アメリカ空軍</span></div>
     <div style={{position:'absolute',right:60,top:50,opacity:cl(f,s1>0?s1-10:60,(s1>0?s1:70)),textAlign:'right'}}><div style={{...lab,fontSize:44}}>パイロット</div><div style={{...big,fontSize:130,color:YEL,lineHeight:1}}>4,063<span style={{fontSize:70}}>人</span></div></div></>;}
@@ -186,22 +202,22 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1
       return <React.Fragment key={k}><div style={{position:'absolute',left:xl,top:y,width:w*cl(f,at,at+8),height:6,background:YEL,borderRadius:3,opacity:0.9}}/>
       <div style={{position:'absolute',left:1120,top:140+k*74,opacity:cl(f,at,at+6),fontFamily:SANS,fontWeight:900,fontSize:46,color:CREAM}}><span style={{display:'inline-block',width:64,height:52,borderRadius:10,background:YEL,color:'#15131a',textAlign:'center',marginRight:20,fontSize:38,lineHeight:'52px'}}>{k+1}</span>{k<5?p:'…'}</div></React.Fragment>;})}
     <div style={{position:'absolute',left:60,top:60,opacity:cl(f,s1>0?s1:40,(s1>0?s1:40)+8)}}><span style={{...chip(RED),fontSize:44}}>全部「真ん中あたり」の人は？</span></div></>;}
-  case 2: case 3:{const idx=i===2?[0,1,2,3]:[3,4,5,6,7,8,9,10];const per=i===2?Math.max(20,(s1>0?s1:40)):0;
-    const tk=(k:number)=>i===2?(k===0?4:subAt(2,1)+ (k-1)*Math.max(14,(n-subAt(2,1)-20)/3)):k*Math.max(6,(n-40)/9);
+  case 2: case 3:{const idx=j===2?[0,1,2,3]:[3,4,5,6,7,8,9,10];const per=j===2?Math.max(20,(s1>0?s1:40)):0;
+    const tk=(k:number)=>j===2?(k===0?4:subAt(i,1)+ (k-1)*Math.max(14,(n-subAt(i,1)-20)/3)):k*Math.max(6,(n-40)/9);
     const shown=idx.filter((_,k)=>f>=tk(k));const cur=STEPS[shown[shown.length-1]??idx[0]];
     return <>
-    {idx.map((st,k)=>{const at=tk(k);const v=STEPS[st];const hmax=i===2?560:520;const h=Math.max(8,hmax*Math.sqrt(v/(i===2?4063:143)));const x=(i===2?360:180)+k*(i===2?320:200);
-      return <div key={st} style={{position:'absolute',left:x,bottom:200,width:i===2?200:140,height:h*cl(f,at,at+12),background:v===0?RED:st===0?OLIVE:shade(OLIVE,0.15+k*0.05),borderRadius:'12px 12px 0 0',opacity:cl(f,at,at+4)}}>
-        <div style={{...lab,position:'absolute',left:-80,right:-80,top:-80,textAlign:'center',fontSize:i===2?60:50}}>{v.toLocaleString()}</div>
+    {idx.map((st,k)=>{const at=tk(k);const v=STEPS[st];const hmax=j===2?560:520;const h=Math.max(8,hmax*Math.sqrt(v/(j===2?4063:143)));const x=(j===2?360:180)+k*(j===2?320:200);
+      return <div key={st} style={{position:'absolute',left:x,bottom:200,width:j===2?200:140,height:h*cl(f,at,at+12),background:v===0?RED:st===0?OLIVE:shade(OLIVE,0.15+k*0.05),borderRadius:'12px 12px 0 0',opacity:cl(f,at,at+4)}}>
+        <div style={{...lab,position:'absolute',left:-80,right:-80,top:-80,textAlign:'center',fontSize:j===2?60:50}}>{v.toLocaleString()}</div>
         {st>0&&<div style={{position:'absolute',left:-40,right:-40,bottom:-58,textAlign:'center',fontFamily:SANS,fontWeight:900,fontSize:32,color:CREAM}}>{st}か所目</div>}</div>;})}
-    {i===3&&<div style={{...big,position:'absolute',right:120,top:140,fontSize:230,color:RED,transform:`scale(${pop(f,Math.max(tk(7),subAt(3,2)))})`}}>0人</div>}
-    {i===2&&<div style={{position:'absolute',left:60,top:60}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:44}}>真ん中あたりに残った人数</span></div>}
+    {j===3&&<div style={{...big,position:'absolute',right:120,top:140,fontSize:230,color:RED,transform:`scale(${pop(f,Math.max(tk(7),subAt(i,2)))})`}}>0人</div>}
+    {j===2&&<div style={{position:'absolute',left:60,top:60}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:44}}>真ん中あたりに残った人数</span></div>}
     <div style={{position:'absolute',right:30,top:30,fontFamily:SANS,fontSize:22,color:'rgba(255,255,255,.8)',background:'rgba(10,10,14,.5)',padding:'4px 12px',borderRadius:6}}>出典：Daniels, G. S. (1952) The “Average Man”? 米空軍ライト航空開発センター</div></>;}
   case 4:{const cam=K.camMix([0,3.0,10.5],[0,2.4,8.2],f/n);return <><Stage3D cam={cam} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vanish={4}/></Stage3D>
     <div style={{position:'absolute',left:0,right:0,top:60,textAlign:'center',opacity:cl(f,n-36,n-24)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:56}}>平均的な体の男 <span style={{color:'#ff8a80'}}>0人</span></span></div></>;}
   case 5:{const cam=K.camMix([6.0,5.2,8.0],[3.2,4.2,8.6],f/n);return <><Stage3D cam={cam} look={[0,1.4,0]} mood="day" fov={34}><Sieve3D f={f}/></Stage3D>
     <div style={{position:'absolute',left:0,right:0,top:46,display:'flex',justifyContent:'center',gap:18}}>
-      {SIEVES.map((t,k)=>{const at=subAt(5,1)+k*9;return <div key={k} style={{transform:`scale(${pop(f,at)})`}}><span style={{...chip(k===5?PINK:YEL,'#15131a'),fontSize:44}}><span style={{opacity:.6,marginRight:8}}>{k+1}</span>{t}</span></div>;})}</div></>;}
+      {SIEVES.map((t,k)=>{const at=subAt(i,1)+k*9;return <div key={k} style={{transform:`scale(${pop(f,at)})`}}><span style={{...chip(k===5?PINK:YEL,'#15131a'),fontSize:44}}><span style={{opacity:.6,marginRight:8}}>{k+1}</span>{t}</span></div>;})}</div></>;}
   case 6:{const fall=cl(f,s1>0?s1:50,(s1>0?s1:50)+40);return <>
     <div style={{position:'absolute',left:220,top:640,width:1480,height:16,background:'repeating-linear-gradient(90deg,#c49565 0 30px,transparent 30px 44px)',opacity:0.9}}/>
     {Array.from({length:100},(_,k)=>{const r=Math.floor(k/25),c=k%25;const you=k===12;const drop=!you&&((k*37)%7<3);const dy=drop?fall*(260+((k*13)%5)*30):0;
@@ -241,7 +257,7 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1
     <FHud n={100} f={f}/></>;}
   }return null;};
 
-const IS3D=(i:number)=>[0,4,5].includes(i);
+const IS3D=(i:number)=>[0,2,4].includes(i);
 const XF=14;
 const Layer:React.FC<{i:number;f:number}>=({i,f})=><AbsoluteFill>
   <Back c={bg25(i)} f={START[i]+f} seed={i}/>
