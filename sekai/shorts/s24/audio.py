@@ -1,10 +1,10 @@
 # ショートの音声：ナレーション＋小さなピアノ（ループに合わせて最後をフェード）。効果音なし。
 import numpy as np, wave, json
 D=json.load(open('durs.json'));G=0.35;S=[0.1]
-for k in range(1,4): S.append(S[k-1]+D[k-1]+G)
-END=S[3]+D[3]+0.5;TOTAL=END+0.45;SR=48000;N=int(TOTAL*SR)
+for k in range(1,5): S.append(S[k-1]+D[k-1]+G)
+END=S[4]+D[4]+0.6;TOTAL=END+0.45;SR=48000;N=int(TOTAL*SR)
 nar=np.zeros(N+SR)
-for k in range(4):
+for k in range(5):
     with wave.open(f'v{k}.wav') as w: sr=w.getframerate();a=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float32)/32768
     a=np.interp(np.arange(0,len(a)*SR/sr)/(SR/sr),np.arange(len(a)),a);s=int(S[k]*SR);nar[s:s+len(a)]+=a
 nar=nar[:N];t=np.arange(N)/SR
