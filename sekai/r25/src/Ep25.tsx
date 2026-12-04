@@ -10,7 +10,7 @@ export const FPS=30;
 export const START:number[]=T.map((_:any,i:number)=>T.slice(0,i).reduce((a:number,x:any)=>a+x.frames,0));
 export const TOTAL:number=T.reduce((a:number,x:any)=>a+x.frames,0);
 const SANS='"Noto Sans CJK JP","Hiragino Sans",sans-serif';
-const SERIF='"Noto Serif CJK JP","Hiragino Mincho ProN",serif';
+const SERIF='"Noto Sans CJK JP","Hiragino Sans",sans-serif'; // KOH指定：明朝は使わず全部 Noto Sans CJK JP
 const BLUE='#4f8fdc', PINK='#ec7aa4', RED='#ff5a4e', YEL='#ffd25a', CREAM='#f6efe2', GREEN='#5fbf8f', NAVY='#22305a', GOLD='#d9b35a';
 const cl=(f:number,a:number,b:number,x=0,y=1)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
 const io=(f:number,a:number,b:number,x=0,y=1)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
@@ -66,7 +66,7 @@ const PersonCard:React.FC<{k:number;x:number;y:number;f:number;at:number;s?:numb
 // ---------- 共通 ----------
 const Sub:React.FC<{i:number;f:number}>=({i,f})=>{const t=f/FPS;const L=T[i].subs;let s=L[0];for(const x of L)if(x[0]<=t)s=x;
   return <div style={{position:'absolute',left:0,right:0,bottom:0,height:132,background:'rgba(222,222,222,.94)',borderTop:'3px solid rgba(0,0,0,.12)',display:'flex',alignItems:'center',justifyContent:'center'}}>
-    <div style={{fontFamily:SANS,fontWeight:900,fontSize:s[2].length>34?42:50,color:'#111',letterSpacing:1,textAlign:'center',lineHeight:1.25,padding:'0 60px'}}>{s[2].replace(/([？！])。$/,'$1')}</div></div>;};
+    <div style={{fontFamily:SANS,fontWeight:700,fontSize:s[2].length>34?42:50,color:'#111',letterSpacing:1,textAlign:'center',lineHeight:1.25,padding:'0 60px'}}>{s[2].replace(/([？！])。$/,'$1')}</div></div>;};
 const Src:React.FC<{t:string;light?:boolean}>=({t,light})=><div style={{position:'absolute',left:30,bottom:146,fontFamily:SANS,fontWeight:500,fontSize:22,color:light?'rgba(30,30,30,.8)':'rgba(255,255,255,.82)',background:light?'rgba(255,255,255,.6)':'rgba(10,10,14,.5)',padding:'4px 12px',borderRadius:6}}>出典：{t}</div>;
 const Hud:React.FC<{n:number;f:number;at?:number}>=({n,f,at=0})=><div style={{position:'absolute',right:34,top:30,opacity:cl(f,at,at+10),display:'flex',alignItems:'center',gap:12,background:'rgba(15,15,20,.72)',padding:'10px 18px',borderRadius:12}}>
   <span style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:CREAM}}>ネタバレ</span>

@@ -59,7 +59,7 @@
 - **動画を作る前に必ず `sekai/STYLE.md` を読む**（考えすぎる葦の研究結果と、3Dローポリへの移行方針）。
 
 ## 制作パイプライン（`sekai/pipeline/`）
-新しい作業環境ではまず `bash sekai/setup_voicevox.sh`。**フォントも必ず入れる：`apt-get install -y fonts-noto-cjk`（Regular と Bold だけ。-extra の Black は入れない＝これまでの回は太さ900指定でも Bold で描かれている）。`fc-match "Noto Sans CJK JP:weight=900"` が NotoSansCJK-Bold を返すか確認。** 入っていないと別のフォントで描かれる（2026-12-04 25話試作でKOHに指摘された）。
+新しい作業環境ではまず `bash sekai/setup_voicevox.sh`。**フォントも必ず入れる：`apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra`（Black を使うので -extra も必要）。`fc-match "Noto Sans CJK JP:weight=900"` が NotoSansCJK-Black を返すか確認。** 入っていないと別のフォントで描かれる（2026-12-04 25話試作でKOHに指摘された）。
 1. `sekai/episodes/NN_テーマ/` を作り、`script.py`（SCENES・REFS・READINGS）と `scenes.js`（各シーンの図解）を書く。01_nioi が見本。
    - SCENES は (パート名, ナレーション, 画面の指示, 出典, 読みメモ) のタプル。パート名が変わったところが章の区切り（タイムスタンプ）。
 2. `EP=$PWD/sekai/episodes/NN_xxx bash sekai/pipeline/make.sh tts` で音声 → `EP=... python3 sekai/pipeline/check_reading.py` で実際の読み（カナ）を全文出して目で確認し、読み違いは script.py の READINGS で直す（「は」→ワ、「間」→カン、数字の読みなど） → `snap.py` で数フレームを確認。
@@ -160,6 +160,10 @@
 - Mac側（device_bash）は1回の呼び出しが終わると裏で動かした処理も止まる。なので `~/w/r.sh <場面番号>`（timeout 170秒）で1〜2場面ずつ書き出し、できたクリップを `~/Downloads/e19_clips/` 経由で device_stage_files で運ぶ。
 - **Macとの接続が途中で切れたら、放置しない。** 数分おきに接続を試し、戻ったら残りのMac分を再開する（こっち側の書き出しと並べて回す）。長く戻らないときだけ、こっちだけで続けてKOHに一言伝える。
 - こっち（クラウド）の書き出しも、コンテナの再起動で止まることがある。書き出し中は定期的に `pgrep -f render3d.py` とログの時刻を見て、止まっていたら残りの場面だけで再開する。
+
+## フォント（KOH指定 2026-12-04）
+- 文字はほぼ全部 **Noto Sans CJK JP**（ゴシック）。明朝（Noto Serif）は使わない。
+- 見出し・テロップ・タグ・大きい数字：Black（900）＋黒の太フチ／字幕：Bold（700）／出典など小さい字：Medium〜Bold（500〜700）／ショート・サムネ：Black。
 
 ## Remotionの書き出しでチカチカさせない（KOH指摘 2026-12-04、25話試作v1「全体的にチカチカ・ブレ・切り替わりがおかしい」）
 - **書き出しは2Dも3Dも必ず concurrency 1。** swangle で2並列以上にすると、2Dの場面でも1コマだけ画面がタイル状に崩れる。速くしたいときは、1並列のプロセスをフレーム範囲で分けて並べて回す。
