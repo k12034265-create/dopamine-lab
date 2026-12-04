@@ -13,6 +13,9 @@ DUR_ = 26.0
 ROWS = 8
 if '--dur' in ARGS:
     _i = ARGS.index('--dur'); DUR_ = float(ARGS[_i + 1]); del ARGS[_i:_i + 2]
+SPOT = '--spot' in ARGS   # v3: ラスト2個になったら、残りのグラスにスポットライト（ほかを暗くする）
+if SPOT:
+    ARGS.remove('--spot')
 if '--rows' in ARGS:
     _i = ARGS.index('--rows'); ROWS = int(ARGS[_i + 1]); del ARGS[_i:_i + 2]
 import lib
@@ -217,6 +220,21 @@ for f in range(min(NF, LIMIT)):
     flash *= 0.9
     img = glow(bg, lay, 0.45, 5)
     nfull = int(np.sum(fl >= 1.0))
+    if SPOT and t < T_END and 0 < N - nfull <= 2:
+        # スポットライト：残りのグラス以外をゆっくり暗くして、上から光の筋を当てる
+        rem_k = [k for k in range(N) if fl[k] < 1.0]
+        last2_start = sorted(set(round(v, 3) for v in full_video.values()))[-2]
+        a_ = min(1.0, max(0.0, (t - last2_start) / 0.5))
+        mk = np.zeros((H, W), np.float32)
+        for k in rem_k:
+            cx, ry, r = pos[k]
+            cone = np.array([[cx - 30, 0], [cx + 30, 0], [cx + GW * 0.9, ry + BH + STEM + 20], [cx - GW * 0.9, ry + BH + STEM + 20]], np.int32)
+            cv2.fillPoly(mk, [cone], 0.35)
+            cv2.ellipse(mk, (int(cx), int(ry + BH / 2)), (int(GW * 0.95), int(BH * 1.9)), 0, 0, 360, 1.0, -1)
+        mk = cv2.GaussianBlur(mk, (0, 0), 25)
+        mk = np.clip(mk * 1.4, 0, 1)
+        dim = 1 - a_ * 0.62 * (1 - mk)
+        img = (img.astype(np.float32) * dim[:, :, None]).clip(0, 255).astype(np.uint8)
     if t < T_END:
         put(img, '最後に満タンになるのは', 540, 170, 74)
         put(img, 'どのグラス？', 540, 280, 84, (255, 226, 60), 1 + 0.04 * np.sin(t * 5))
