@@ -59,7 +59,7 @@
 - **動画を作る前に必ず `sekai/STYLE.md` を読む**（考えすぎる葦の研究結果と、3Dローポリへの移行方針）。
 
 ## 制作パイプライン（`sekai/pipeline/`）
-新しい作業環境ではまず `bash sekai/setup_voicevox.sh`。**フォントも必ず入れる：`apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra`（`fc-match "Noto Sans CJK JP"` が Noto を返すか確認）。** 入っていないと別のフォントで描かれる（2026-12-04 25話試作でKOHに指摘された）。
+新しい作業環境ではまず `bash sekai/setup_voicevox.sh`。**フォントも必ず入れる：`apt-get install -y fonts-noto-cjk`（Regular と Bold だけ。-extra の Black は入れない＝これまでの回は太さ900指定でも Bold で描かれている）。`fc-match "Noto Sans CJK JP:weight=900"` が NotoSansCJK-Bold を返すか確認。** 入っていないと別のフォントで描かれる（2026-12-04 25話試作でKOHに指摘された）。
 1. `sekai/episodes/NN_テーマ/` を作り、`script.py`（SCENES・REFS・READINGS）と `scenes.js`（各シーンの図解）を書く。01_nioi が見本。
    - SCENES は (パート名, ナレーション, 画面の指示, 出典, 読みメモ) のタプル。パート名が変わったところが章の区切り（タイムスタンプ）。
 2. `EP=$PWD/sekai/episodes/NN_xxx bash sekai/pipeline/make.sh tts` で音声 → `EP=... python3 sekai/pipeline/check_reading.py` で実際の読み（カナ）を全文出して目で確認し、読み違いは script.py の READINGS で直す（「は」→ワ、「間」→カン、数字の読みなど） → `snap.py` で数フレームを確認。
