@@ -186,7 +186,7 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const j=MAP[i];const n=T[i].
   case 101:{return <>
     {Array.from({length:100},(_,k)=>{const r=Math.floor(k/25),c=k%25;const you=k===62;const at=r*3+c*0.4;
       return <Pic key={k} x={250+c*59} y={360+r*112} h={100} c={you?YEL:(k%2?BLUE:PINK)} female={k%2===0} o={cl(f,at,at+8)} s={you?1+0.12*Math.abs(Math.sin(f/8)):1}/>;})}
-    <div style={{position:'absolute',left:250+12*59-70,top:228+2*112,transform:`scale(${pop(f,20)})`}}><span style={{...chip(YEL,'#15131a'),fontSize:40}}>あなた</span></div>
+    <div style={{position:'absolute',left:250+12*59-70,top:404,transform:`scale(${pop(f,20)})`}}><span style={{...chip(YEL,'#15131a'),fontSize:40}}>あなた</span></div>
     <div style={{...big,position:'absolute',left:0,right:0,top:60,textAlign:'center',fontSize:130,transform:`scale(${pop(f,s1>0?s1:40)})`}}>あなたは<span style={{color:YEL}}>普通</span>？</div></>;}
   case 103:{const sp=f<(s2>0?s2:n-40);const d=sp?(2+Math.floor(f/3)%97):'？';return <>
     <div style={{...lab,position:'absolute',left:0,right:0,top:110,textAlign:'center',fontSize:60}}>6つ全部で真ん中に残れるのは</div>
