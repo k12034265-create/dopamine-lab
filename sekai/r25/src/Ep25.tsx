@@ -14,7 +14,7 @@ const SERIF='"Noto Serif CJK JP","Hiragino Mincho ProN",serif';
 const BLUE='#4f8fdc', PINK='#ec7aa4', RED='#ff5a4e', YEL='#ffd25a', CREAM='#f6efe2', GREEN='#5fbf8f', NAVY='#22305a', GOLD='#d9b35a';
 const cl=(f:number,a:number,b:number,x=0,y=1)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});
 const io=(f:number,a:number,b:number,x=0,y=1)=>interpolate(f,[a,b],[x,y],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.inOut(Easing.cubic)});
-const pop=(f:number,at:number)=>interpolate(f,[at,at+7,at+12],[0,1.12,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+const pop=(f:number,at:number)=>interpolate(f,[at,at+7,at+12],[0,1.06,1],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
 const subAt=(i:number,k:number)=>Math.round((T[i].subs[Math.min(k,T[i].subs.length-1)]?.[0]??0)*FPS);
 const big:any={fontFamily:SERIF,fontWeight:900,color:'#fff',WebkitTextStroke:'12px #15131a',paintOrder:'stroke fill',textShadow:'0 8px 0 rgba(0,0,0,.25)'};
 const lab:any={fontFamily:SANS,fontWeight:900,color:'#fff',WebkitTextStroke:'7px #15131a',paintOrder:'stroke fill'};
@@ -64,7 +64,7 @@ const PersonCard:React.FC<{k:number;x:number;y:number;f:number;at:number;s?:numb
   <div style={{position:'absolute',left:0,right:0,top:388,textAlign:'center',fontFamily:SANS,fontWeight:700,fontSize:32,color:'#555'}}>{p.sub}</div></div>;};
 
 // ---------- 共通 ----------
-const Sub:React.FC<{i:number;f:number}>=({i,f})=>{const t=f/FPS;const s=T[i].subs.find((x:any)=>x[0]<=t&&t<x[1]+0.15);if(!s)return null;
+const Sub:React.FC<{i:number;f:number}>=({i,f})=>{const t=f/FPS;const L=T[i].subs;let s=L[0];for(const x of L)if(x[0]<=t)s=x;
   return <div style={{position:'absolute',left:0,right:0,bottom:0,height:132,background:'rgba(222,222,222,.94)',borderTop:'3px solid rgba(0,0,0,.12)',display:'flex',alignItems:'center',justifyContent:'center'}}>
     <div style={{fontFamily:SANS,fontWeight:900,fontSize:s[2].length>34?42:50,color:'#111',letterSpacing:1,textAlign:'center',lineHeight:1.25,padding:'0 60px'}}>{s[2].replace(/([？！])。$/,'$1')}</div></div>;};
 const Src:React.FC<{t:string;light?:boolean}>=({t,light})=><div style={{position:'absolute',left:30,bottom:146,fontFamily:SANS,fontWeight:500,fontSize:22,color:light?'rgba(30,30,30,.8)':'rgba(255,255,255,.82)',background:light?'rgba(255,255,255,.6)':'rgba(10,10,14,.5)',padding:'4px 12px',borderRadius:6}}>出典：{t}</div>;
@@ -72,10 +72,8 @@ const Hud:React.FC<{n:number;f:number;at?:number}>=({n,f,at=0})=><div style={{po
   <span style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:CREAM}}>ネタバレ</span>
   {Array.from({length:5},(_,k)=><div key={k} style={{width:30,height:30,borderRadius:'50%',border:`4px solid ${YEL}`,background:k<n?YEL:'transparent'}}/>)}
   <span style={{fontFamily:SANS,fontWeight:900,fontSize:30,color:YEL}}>{n}/5</span></div>;
-const Enter:React.FC<{i:number;f:number;children:any}>=({i,f,children})=>{const k=cl(f,0,12);const d=['right','left','zoom','up'][i%4];
-  const tr=d==='right'?`translateX(${(1-k)*120}px)`:d==='left'?`translateX(${-(1-k)*120}px)`:d==='up'?`translateY(${(1-k)*80}px)`:`scale(${0.92+0.08*k})`;
-  const z=1+0.03*(f/(T[i].frames));
-  return <AbsoluteFill style={{opacity:k,transform:`${tr} scale(${z})`}}>{children}</AbsoluteFill>;};
+const Enter:React.FC<{i:number;f:number;children:any}>=({i,f,children})=>{const z=1+0.02*(f/(T[i].frames));
+  return <AbsoluteFill style={{transform:`scale(${z})`}}>{children}</AbsoluteFill>;};
 const Clip:React.FC<{src:string;f:number;n:number;rate?:number;z0?:number;z1?:number;ox?:string}>=({src,f,n,rate=1,z0=1.0,z1=1.08,ox='50% 50%'})=>
   <AbsoluteFill style={{overflow:'hidden'}}><OffthreadVideo src={staticFile('ft/'+src)} muted playbackRate={rate} style={{width:1920,height:1080,objectFit:'cover',transform:`scale(${z0+(z1-z0)*f/n})`,transformOrigin:ox}}/></AbsoluteFill>;
 const Photo:React.FC<{src:string;f:number;n:number;z0?:number;z1?:number;ox?:string;dim?:number}>=({src,f,n,z0=1.02,z1=1.1,ox='50% 50%',dim=0})=>
@@ -152,9 +150,9 @@ const Hangar:React.FC<{f:number;vanish?:number}>=({f,vanish=-1})=><>
   {[-6,-2,2,6].map(x=><K.B key={x} p={[x,6.1,0]} s={[0.25,0.25,9.6]} c="#5b6066"/>)}
   {[-3,0,3].map(z=><K.B key={z} p={[0,6.1,z]} s={[16,0.2,0.2]} c="#5b6066"/>)}
   {[-8,8].map(x=><K.B key={x} p={[x,3,0]} s={[0.3,6,9.4]} c="#a3ab9f"/>)}
-  <Plane3D p={[0.6,0,-2.2]} prop={f*0.5}/>
-  {PILOTS.map((d,k)=>{const t=vanish<0?1:1-cl(f,vanish+d.ord*3,vanish+d.ord*3+8);if(t<=0.01)return null;
-    return <K.G key={k} p={[d.x,-(1-t)*0.6,d.z]} s={t}><K.Doll kind="m" body={OLIVE} hair="#3a2a1e" base={false} nod={Math.sin(f*0.05+k)*0.03}/><K.Blob s={[0.45,0.45]} o={0.8}/></K.G>;})}
+  <Plane3D p={[0.6,0,-2.2]} prop={f*0.06}/>
+  {PILOTS.map((d,k)=>{const t=vanish<0?1:1-io(f,vanish+d.ord*4,vanish+d.ord*4+16);if(t<=0.01)return null;
+    return <K.G key={k} p={[d.x,0,d.z]} s={t}><K.Doll kind="m" body={OLIVE} hair="#3a2a1e" base={false}/><K.Blob s={[0.45,0.45]} o={0.8}/></K.G>;})}
 </>;
 // ふるい（3D）
 const Sieve3D:React.FC<{f:number}>=({f})=>{const R=2.8,Y=1.7;return <>
@@ -164,7 +162,7 @@ const Sieve3D:React.FC<{f:number}>=({f})=>{const R=2.8,Y=1.7;return <>
   {Array.from({length:13},(_,k)=>{const x=-R+0.3+k*(2*R-0.6)/12;const L=2*Math.sqrt(R*R-x*x);return <React.Fragment key={k}><K.B p={[x,Y,0]} s={[0.035,0.035,L]} c="#6b6f78" rad={0} metal={0.4}/><K.B p={[0,Y,x]} s={[L,0.035,0.035]} c="#6b6f78" rad={0} metal={0.4}/></React.Fragment>;})}
   {[0,1,2,3].map(k=>{const a=k*Math.PI/2+Math.PI/4;return <K.Cy key={k} p={[Math.cos(a)*R*0.92,Y/2,Math.sin(a)*R*0.92]} r1={0.08} h={Y} c="#b0804f"/>;})}
   <K.Crowd p={[0,Y+0.02,-1.4]} n={24} cols={6} gap={0.62} f={f} seed={3}/>
-  {Array.from({length:5},(_,k)=>{const t=((f*0.6+k*37)%90)/90;return <K.G key={k} p={[-1.6+k*0.8,Y-0.2-t*1.6,0.6-(k%2)*1.0]} s={0.6*(1-t*0.2)} rx={t*0.6}><K.Doll kind={k%2?'w':'m'} body={k%2?PINK:BLUE} base={false} face="surprise"/></K.G>;})}
+  {Array.from({length:5},(_,k)=>{const t=((f*0.5+k*37)%90)/90;const sc=0.6*Math.min(1,t*8,(1-t)*8);return <K.G key={k} p={[-1.6+k*0.8,Y-0.2-t*1.4,0.6-(k%2)*1.0]} s={sc} rx={t*0.6}><K.Doll kind={k%2?'w':'m'} body={k%2?PINK:BLUE} base={false} face="surprise"/></K.G>;})}
 </>;};
 const Piggy:React.FC<{x:number;y:number;c:string;s?:number;f:number;at:number}>=({x,y,c,s=1,f,at})=><svg style={{position:'absolute',left:x-160,top:y-130,transform:`scale(${pop(f,at)*s})`}} width={320} height={260} viewBox="0 0 320 260">
   <ellipse cx="160" cy="140" rx="130" ry="95" fill={c}/><circle cx="270" cy="130" r="38" fill={shade(c,-0.1)}/><ellipse cx="282" cy="122" rx="6" ry="9" fill="#5a3340"/><ellipse cx="282" cy="140" rx="6" ry="9" fill="#5a3340"/>
@@ -200,7 +198,7 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1
     {i===2&&<div style={{position:'absolute',left:60,top:60}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:44}}>真ん中あたりに残った人数</span></div>}
     <div style={{position:'absolute',right:30,top:30,fontFamily:SANS,fontSize:22,color:'rgba(255,255,255,.8)',background:'rgba(10,10,14,.5)',padding:'4px 12px',borderRadius:6}}>出典：Daniels, G. S. (1952) The “Average Man”? 米空軍ライト航空開発センター</div></>;}
   case 4:{const cam=K.camMix([0,3.0,10.5],[0,2.4,8.2],f/n);return <><Stage3D cam={cam} look={[0,1.2,0]} mood="day" fov={36}><Hangar f={f} vanish={4}/></Stage3D>
-    <div style={{position:'absolute',left:0,right:0,top:60,textAlign:'center',opacity:cl(f,n-60,n-45)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:56}}>平均的な体の男 <span style={{color:'#ff8a80'}}>0人</span></span></div></>;}
+    <div style={{position:'absolute',left:0,right:0,top:60,textAlign:'center',opacity:cl(f,n-36,n-24)}}><span style={{...chip('rgba(30,30,40,.85)'),fontSize:56}}>平均的な体の男 <span style={{color:'#ff8a80'}}>0人</span></span></div></>;}
   case 5:{const cam=K.camMix([6.0,5.2,8.0],[3.2,4.2,8.6],f/n);return <><Stage3D cam={cam} look={[0,1.4,0]} mood="day" fov={34}><Sieve3D f={f}/></Stage3D>
     <div style={{position:'absolute',left:0,right:0,top:46,display:'flex',justifyContent:'center',gap:18}}>
       {SIEVES.map((t,k)=>{const at=subAt(5,1)+k*9;return <div key={k} style={{transform:`scale(${pop(f,at)})`}}><span style={{...chip(k===5?PINK:YEL,'#15131a'),fontSize:44}}><span style={{opacity:.6,marginRight:8}}>{k+1}</span>{t}</span></div>;})}</div></>;}
@@ -244,9 +242,15 @@ const Scene:React.FC<{i:number;f:number}>=({i,f})=>{const n=T[i].frames;const s1
   }return null;};
 
 const IS3D=(i:number)=>[0,4,5].includes(i);
+const XF=14;
+const Layer:React.FC<{i:number;f:number}>=({i,f})=><AbsoluteFill>
+  <Back c={bg25(i)} f={START[i]+f} seed={i}/>
+  {IS3D(i)?<AbsoluteFill><Scene i={i} f={f}/><AbsoluteFill style={{background:'rgba(20,24,34,.12)'}}/></AbsoluteFill>:<Enter i={i} f={f}><Scene i={i} f={f}/></Enter>}
+</AbsoluteFill>;
 export const Ep25:React.FC=()=>{const F=useCurrentFrame();let i=0;while(i<T.length-1&&F>=START[i+1])i++;const f=F-START[i];
+  const x=i>0&&f<XF?io(f,0,XF):1;
   return <AbsoluteFill style={{background:'#111'}}>
-    <Back c={bg25(i)} f={F} seed={i}/>
-    {IS3D(i)?<AbsoluteFill style={{opacity:cl(f,0,10)}}><Scene i={i} f={f}/></AbsoluteFill>:<Enter i={i} f={f}><Scene i={i} f={f}/></Enter>}
+    {x<1&&<Layer i={i-1} f={T[i-1].frames+f}/>}
+    <AbsoluteFill style={{opacity:x}}><Layer i={i} f={f}/></AbsoluteFill>
     <Sub i={i} f={f}/>
   </AbsoluteFill>;};
