@@ -4,7 +4,7 @@ HEAD='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" hr
 # A：実写（ひとりで食事するお年寄り）＋通帳＋問い（型①）
 pb='''<div style="position:absolute;left:830px;top:300px;width:400px;height:280px;border-radius:16px;background:#ec7aa4;box-shadow:0 14px 0 rgba(0,0,0,.4);transform:rotate(-6deg)">
 <div style="position:absolute;left:0;right:0;top:26px;height:7px;background:#d9b35a"></div>
-<div style="position:absolute;left:30px;top:52px;font-family:'Noto Serif CJK JP';font-weight:900;font-size:50px;color:#fff3d6;letter-spacing:6px">普通預金通帳</div>
+<div style="position:absolute;left:30px;top:52px;font-family:'Noto Sans CJK JP';font-weight:900;font-size:50px;color:#fff3d6;letter-spacing:4px">普通預金通帳</div>
 <div style="position:absolute;left:22px;right:22px;bottom:22px;height:86px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;gap:12px;font-family:'Noto Sans CJK JP';font-weight:900"><span style="font-size:30px;color:#777">残高</span><span style="font-size:66px;color:#ff2d3a">0円</span></div></div>'''
 html=HEAD+'<div class="bg" style="background-image:url(bg24.jpg);background-position:60% 30%;filter:brightness(.85)"></div><div class="bg" style="background:linear-gradient(90deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 45%,rgba(0,0,0,0) 75%)"></div>'+pb
 html+='<div class="b" style="left:40px;width:auto;text-align:left;top:70px;font-size:150px">老後の通帳</div>'
