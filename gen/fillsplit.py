@@ -3,6 +3,7 @@
 繰り返し、最後は256個の箱が虹色のモザイクになる。0秒で水がすでに注がれている状態から始まる。
 使い方: python gen/fillsplit.py SEED 出力.mp4 [--dur 26] [--levels 8] [--pic 絵の名前]
   --pic を付けると、分裂が進むほど箱の色が pics.py の絵に近づき、最後のモザイクが絵になる（絵当て版）。
+  --tease: 最後の1回（満タン→完成）だけ注ぐのをゆっくりにして「あと1回…！」の溜めを作る（v4）。
   SEED は色の並び（色相の回転・向き）と水面の揺れだけを変える。
 """
 import sys, os
@@ -15,6 +16,9 @@ if '--dur' in ARGS:
     _i = ARGS.index('--dur'); DUR_ = float(ARGS[_i + 1]); del ARGS[_i:_i + 2]
 if '--levels' in ARGS:
     _i = ARGS.index('--levels'); LEVELS = int(ARGS[_i + 1]); del ARGS[_i:_i + 2]
+TEASE = '--tease' in ARGS
+if TEASE:
+    ARGS.remove('--tease')
 PIC = None
 if '--pic' in ARGS:
     _i = ARGS.index('--pic'); PIC = ARGS[_i + 1]; del ARGS[_i:_i + 2]
@@ -39,6 +43,8 @@ LOOP_XF = 24
 avail = DUR - HOLD - LEVELS * SPLIT - LOOP_XF / FPS
 base = [0.87 ** L for L in range(LEVELS + 1)]
 base[0] *= (1 - START_FILL)
+if TEASE:
+    base[-1] *= 3.2          # 最後の1回をじっくり（あと1回…！）
 k = avail / sum(base)
 FILL = [b * k for b in base]
 events = []   # (t_start_fill, t_full, level)
@@ -133,6 +139,7 @@ def count_at(t):
 
 # ---------------- audio
 au = Audio(SEED)
+T_LAST = events[-1][0]
 from scipy.signal import butter, lfilter
 n = int(DUR * SR)
 b, a = butter(2, [400 / (SR / 2), 2600 / (SR / 2)], 'band')
@@ -157,6 +164,13 @@ for (ts, tf, L) in events:
         au.add(au.kick, tf, 0.5, 0.9)
         au.add(au.pluck(root, decay=6, dur=0.8), tf, 0.35, 0.35)
         au.add(au.pluck(root * 1.5, decay=6, dur=0.8), tf + 0.04, 0.65, 0.3)
+if TEASE:   # ドクン…ドクン…と速くなる心音
+    tt = T_LAST + 0.3
+    while tt < T_END - 0.15:
+        q_ = (tt - T_LAST) / (T_END - T_LAST)
+        au.add(au.kick, tt, 0.5, 0.35 + 0.3 * q_)
+        au.add(au.kick, tt + 0.16, 0.5, 0.2 + 0.2 * q_)
+        tt += 0.9 - 0.55 * q_
 au.riser(T_END, 3.0, 0.5)
 au.add(au.smash(4), T_END, 0.5, 0.8)
 for j, m in enumerate((1, 1.25, 1.5, 2)):
@@ -229,7 +243,11 @@ for f in range(min(NF, LIMIT)):
         for (ts, tf, LL) in events:
             if LL < LEVELS and 0 <= t - tf - SPLIT * 0.25 < 0.4:
                 bump = 1 + 0.5 * np.exp(-(t - tf - SPLIT * 0.25) * 10)
-        put(img, f'{cnt}個', 540, 1835, 84, (255, 255, 255), bump)
+        if TEASE and t >= T_LAST:
+            q_ = (t - T_LAST) / (T_END - T_LAST)
+            put(img, f'{cnt}個 ラストの満タンまで…！', 540, 1835, 60, (255, 120, 120), 1 + 0.06 * np.sin(t * (8 + 10 * q_)))
+        else:
+            put(img, f'{cnt}個', 540, 1835, 84, (255, 255, 255), bump)
     else:
         s = 1 + 1.4 * np.exp(-(t - T_END) * 7)
         put(img, f'{cnt}個！', 540, 280, 96, (255, 226, 60), s)
