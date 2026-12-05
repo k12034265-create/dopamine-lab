@@ -1,4 +1,6 @@
 import sys, asyncio, subprocess, os, time
+import subprocess as _sp, os as _os
+if _sp.call(['bash', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'ensure_fonts.sh')])!=0: raise SystemExit('フォントが無いので止めます')
 from playwright.async_api import async_playwright
 from common import W, EP, PIPE
 from timeline import build

@@ -1,6 +1,7 @@
 #!/bin/bash
 # 使い方: EP=/path/to/episodes/NN_xxx bash make.sh [tts|render|mux|all]
 set -e
+bash "$(dirname "$0")/../ensure_fonts.sh" || exit 1
 : "${EP:?EP=<episode dir> を指定}"
 cd "$(dirname "$0")"; W="$EP/work"; mkdir -p "$W"
 step=${1:-all}

@@ -69,6 +69,8 @@
 
 ## 制作パイプライン（`sekai/pipeline/`）
 新しい作業環境ではまず `bash sekai/setup_voicevox.sh`。**フォントも必ず入れる：`apt-get install -y fonts-noto-cjk fonts-noto-cjk-extra`（Black を使うので -extra も必要）。`fc-match "Noto Sans CJK JP:weight=900"` が NotoSansCJK-Black を返すか確認。** 入っていないと別のフォントで描かれる（2026-12-04 25話試作でKOHに指摘された）。
+  - **自動チェック（2026-12-05 追加、24話サムネで再発したため）：`sekai/ensure_fonts.sh` が Black の有無を調べ、無ければ apt で入れ、それでも無ければ exit 1 で止まる。** `make.sh`、`pipeline/render.py`、`manualkit/render.py`、Remotion の `r*/bundle.mjs・full.mjs・stills.mjs`、`setup_voicevox.sh`、サムネの `thumbkit/shot.js` は先頭で自動で呼ぶ。新しい書き出しスクリプトを作るときも、先頭で `bash sekai/ensure_fonts.sh` を必ず呼ぶ。
+  - サムネの画像化は `cd thumbkit/v9 && python3 genNN.py && node ../shot.js NNa NNb`。実際に使われたフォントを調べ、Noto Sans 以外が混ざっていたら保存せず止まる。
 1. `sekai/episodes/NN_テーマ/` を作り、`script.py`（SCENES・REFS・READINGS）と `scenes.js`（各シーンの図解）を書く。01_nioi が見本。
    - SCENES は (パート名, ナレーション, 画面の指示, 出典, 読みメモ) のタプル。パート名が変わったところが章の区切り（タイムスタンプ）。
 2. `EP=$PWD/sekai/episodes/NN_xxx bash sekai/pipeline/make.sh tts` で音声 → `EP=... python3 sekai/pipeline/check_reading.py` で実際の読み（カナ）を全文出して目で確認し、読み違いは script.py の READINGS で直す（「は」→ワ、「間」→カン、数字の読みなど） → `snap.py` で数フレームを確認。
@@ -108,7 +110,7 @@
   - 人を描くときは**普通の体型のピクトグラム**（`thumbkit/picto.py` の front()＝正面・person()＝横向き）。マネキン（Xbot）のシルエットは体型が人形っぽいので使わない。泥棒・覆面のような安っぽい記号もKOHは「ダサい」。
   - 実写でよい場面（場所・お年寄り・暮らし）は、フリー写真（Pexels・Pixabay）で状況が一目で分かるものを選ぶ。左側を暗くして文字を置く。
   - 文字は1フレーズ（10字前後）、キーワードだけ赤。下の数字の行や3段組みはやめる。答え・名前を付けた言葉は書かない。
-  - 作り方：`thumbkit/vN/NN.html`（`thumbkit/base.css`）→ `/home/claude/shot_thumbs.py NN` で1280×720。作ったら直前3回分と並べて、似ていないか確かめる。
+  - 作り方：`thumbkit/vN/NN.html`（`thumbkit/base.css`）→ `thumbkit/shot.js`（上のフォント確認つき）で1280×720。作ったら直前3回分と並べて、似ていないか確かめる。
   - 図が意味として正しいか確かめる（08で天秤の重い側を逆に描いた）。
 
 ## チャンネル設定メモ

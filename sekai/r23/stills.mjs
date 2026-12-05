@@ -1,3 +1,5 @@
+import {execFileSync as _ef} from 'child_process';
+try{_ef('bash',[new URL('../ensure_fonts.sh',import.meta.url).pathname],{stdio:'inherit'});}catch(e){console.error('フォントが無いので書き出しを止めます');process.exit(1);}
 import {renderStill,selectComposition,openBrowser} from '@remotion/renderer';
 const [bd,out,frames]=process.argv.slice(2);const ex='/usr/bin/google-chrome';
 const browser=await openBrowser('chrome',{browserExecutable:ex,chromiumOptions:{gl:'swangle'}});

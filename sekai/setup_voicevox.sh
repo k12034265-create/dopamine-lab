@@ -7,4 +7,5 @@ curl -sSL https://github.com/r9y9/open_jtalk/releases/download/v1.11.1/open_jtal
 curl -sSL -o vvms/15.vvm https://github.com/VOICEVOX/voicevox_vvm/releases/download/0.17.0/15.vvm   # 15.vvm = 青山龍星
 pip install --break-system-packages -q ./voicevox_core-0.17.1-*.whl playwright numpy openpyxl
 python3 -m playwright install chromium >/dev/null 2>&1 || true
+bash "$(dirname "$0")/ensure_fonts.sh" || true
 echo done

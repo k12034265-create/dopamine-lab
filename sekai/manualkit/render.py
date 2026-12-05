@@ -1,5 +1,7 @@
 # 説明書風レンダラー: EP=<episode> SCENES=/episodes/NN/filmNN.js python3 render.py [ids|all] [--snap t1,t2|p15,p45,p85]
 import sys, asyncio, subprocess, os, time, threading, http.server, functools
+import subprocess as _sp, os as _os
+if _sp.call(['bash', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'ensure_fonts.sh')])!=0: raise SystemExit('フォントが無いので止めます')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pipeline'))
 from playwright.async_api import async_playwright
 from common import W, EP
