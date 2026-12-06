@@ -16,6 +16,9 @@ if '--dur' in ARGS:
 SPOT = '--spot' in ARGS   # v3: ラスト2個になったら、残りのグラスにスポットライト（ほかを暗くする）
 if SPOT:
     ARGS.remove('--spot')
+RAINBOW = '--rainbow' in ARGS   # v4: 段ごとに液の色が変わる（上=赤→下=紫）。満タンになるほど虹のタワーになる
+if RAINBOW:
+    ARGS.remove('--rainbow')
 if '--rows' in ARGS:
     _i = ARGS.index('--rows'); ROWS = int(ARGS[_i + 1]); del ARGS[_i:_i + 2]
 import lib
@@ -29,6 +32,13 @@ rng = np.random.default_rng(SEED)
 LIQ = [((70, 200, 255), (30, 140, 220)),      # champagne gold (BGR light, dark)
        ((170, 140, 255), (110, 70, 220)),     # rose
        ((255, 220, 90), (220, 150, 30))][SEED % 3]
+import colorsys as _cs
+def liq(r):
+    if not RAINBOW:
+        return LIQ
+    h = 0.83 * r / max(1, ROWS - 1)
+    lt = _cs.hsv_to_rgb(h, 0.55, 1.0); dk = _cs.hsv_to_rgb(h, 0.9, 0.9)
+    return (tuple(int(v * 255) for v in lt[::-1]), tuple(int(v * 255) for v in dk[::-1]))
 
 # ---------------- simulation (capacity 1, pour rate 1)
 N = ROWS * (ROWS + 1) // 2
@@ -169,10 +179,10 @@ for f in range(min(NF, LIMIT)):
         cut = int(round(BH * (1 - lv)))
         m = bowl.copy(); m[:cut] = False
         sub = lay[y0:y0 + PHh, x0:x0 + PW]
-        sub[m] = LIQ[1]
+        sub[m] = liq(r)[1]
         if lv > 0.02:
             band = bowl.copy(); band[:cut] = False; band[cut + max(3, BH // 6):] = False
-            sub[band] = LIQ[0]
+            sub[band] = liq(r)[0]
             # bubbles
             for (u, ph, sp) in BUB[k]:
                 yy_ = int(BH - ((t * (0.4 + 0.5 * sp) + ph) % 1) * BH * lv)
@@ -197,7 +207,7 @@ for f in range(min(NF, LIMIT)):
             yend = (ry + PITCH + BH * 0.5) if r < ROWS - 1 else TABLE
             for sgn in (-1, 1):
                 ex = int(cx + sgn * GW / 2 * 0.97)
-                col = tuple(int(c * sfade) for c in LIQ[0])
+                col = tuple(int(c * sfade) for c in liq(r)[0])
                 cv2.line(lay, (ex, int(ry)), (ex, int(yend)), col, thick)
                 ph = (t * 3 + k * 0.37) % 1
                 yd = int(ry + (yend - ry) * ph)

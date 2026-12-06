@@ -1,7 +1,8 @@
 """絵の具を垂らして紙を折ると…（デカルコマニー・非ボール型）。
 紙の右半分に絵の具がポタポタ落ちる → 左半分をパタンと折って押す → 開くと左右対称の絵（蝶）が出る。
 これを2回（大きな色の滴→細かい模様の滴）繰り返し、最後に絵が完成する。0秒で絵の具がもう落ちている。
-使い方: python gen/fold.py SEED 出力.mp4 [--dur 26] [--pic butterfly|ladybug|beetle]
+使い方: python gen/fold.py SEED 出力.mp4 [--dur 26] [--pic butterfly|ladybug|beetle|crab]
+  --pic crab: 1回目は赤い滴だけ（横長の赤い楕円）→2回目に大きなはさみ・目・脚が入って、カニになる。
   --pic beetle: 1回目は茶色い滴だけ（茶色い楕円）→2回目に角・頭・脚が入って、カブトムシになる。
   --pic ladybug: 1回目は赤い滴だけ（赤い丸い形）→2回目に黒い点・頭・脚が入って、てんとう虫になる。
 """
@@ -135,6 +136,56 @@ elif PIC == 'beetle':
     fullmask = wing | dark
     band = np.zeros((PH, HW), bool); spots = []; ex, ey = 0, 0
 
+elif PIC == 'crab':
+    # カニ (right half; x=0 is the fold). 1回目は赤い横長の甲羅だけ→2回目に大きなはさみ・目・脚が入る
+    wing = ell(0, 780, 330, 225, 0) < 1
+    wing_u8 = wing.astype(np.uint8)
+    dist = cv2.distanceTransform(wing_u8, cv2.DIST_L2, 5)
+    rr_ = np.clip(np.hypot((xx - 90) / 330, (yy - 720) / 225), 0, 1.3)
+    c_in = np.array(colorsys.hsv_to_rgb(0.035, 0.85, 1.0), np.float32)
+    c_out = np.array(colorsys.hsv_to_rgb(0.0, 0.92, 0.70), np.float32)
+    kk = np.clip(rr_, 0, 1)[..., None]
+    tgt = np.zeros((PH, HW, 3), np.float32)
+    tgt[:] = c_in * (1 - kk) + c_out * kk
+    basecol = tgt.copy()
+    BLK = (0.08, 0.04, 0.05)
+    CLW = (0.80, 0.10, 0.07)
+    def seg(a, b, r0, r1=None):
+        m = np.zeros((PH, HW), bool); r1 = r0 if r1 is None else r1
+        for tt in np.linspace(0, 1, 90):
+            m |= np.hypot(xx - (a[0] + (b[0] - a[0]) * tt), yy - (a[1] + (b[1] - a[1]) * tt)) < r0 + (r1 - r0) * tt
+        return m
+    ARM = [(230, 640), (330, 520), (345, 430)]
+    arm = seg(ARM[0], ARM[1], 34, 30) | seg(ARM[1], ARM[2], 30, 34)
+    palm = ell(345, 330, 100, 125, 8) < 1
+    notch = (np.abs(xx - 335) < 12 + (290 - yy) * 0.55) & (yy < 290)
+    claw = (palm & ~notch) | arm
+    tips = claw & (yy < 250)
+    crease = wing & (xx < 7)
+    stalk = seg((40, 600), (75, 470), 12, 10)
+    eyeb = np.hypot(xx - 78, yy - 450) < 30
+    eyeh = np.hypot(xx - 68, yy - 440) < 9
+    legs = np.zeros((PH, HW), bool)
+    LEG = [((290, 800), (410, 790), (465, 900)), ((270, 880), (380, 930), (420, 1060)),
+           ((220, 940), (310, 1030), (330, 1170))]
+    for pts_ in LEG:
+        legs |= seg(pts_[0], pts_[1], 18, 15) | seg(pts_[1], pts_[2], 15, 7)
+    legs &= ~wing
+    claw &= ~wing
+    tgt[claw | legs] = CLW
+    tgt[tips] = (0.30, 0.06, 0.05)
+    tgt[stalk & ~wing] = CLW
+    tgt[crease] = c_out * 0.7
+    tgt[eyeb] = BLK
+    tgt[eyeh] = (1, 1, 0.95)
+    for sx, sy, sr in ((140, 690, 22), (230, 760, 16), (90, 830, 14)):
+        m = (np.hypot(xx - sx, yy - sy) < sr) & wing
+        tgt[m] = tgt[m] * 0.55 + 0.45
+    hl = (np.hypot(xx - 340, yy - 300) < 20) & claw
+    tgt[hl] = tgt[hl] * 0.6 + 0.4
+    fullmask = wing | claw | legs | stalk | eyeb
+    band = np.zeros((PH, HW), bool); spots = []; ex, ey = 0, 0
+
 
 else:
     up = ell(215, 470, 250, 215, -28)
@@ -251,6 +302,22 @@ elif PIC == 'beetle':
         d2.append((4, yb, 14, BLK))
     hi = list(range(len(d2) - 0, len(d2)))
     seq = list(rng.permutation(len(d2)))
+elif PIC == 'crab':
+    d2 = []
+    for (ax_, ay_), (bx_, by_) in zip(ARM[:-1], ARM[1:]):
+        for tt in (0.3, 0.75, 1.0):
+            d2.append((ax_ + (bx_ - ax_) * tt, ay_ + (by_ - ay_) * tt, 30, CLW))
+    for k in range(8):
+        pc = np.argwhere(palm & ~notch); py, px = pc[rng.integers(len(pc))]; d2.append((px, py, rng.uniform(45, 65), CLW))
+    for tt in (0.4, 1.0):
+        d2.append((40 + 35 * tt, 600 - 130 * tt, 12, CLW))
+    for pts_ in LEG:
+        for (x0_, y0_), (x1_, y1_) in zip(pts_[:-1], pts_[1:]):
+            for tt in (0.5, 1.0):
+                d2.append((x0_ + (x1_ - x0_) * tt, y0_ + (y1_ - y0_) * tt, 15, CLW))
+    eye = [len(d2), len(d2) + 1]
+    d2.append((78, 450, 28, BLK)); d2.append((68, 440, 9, (1, 1, 0.95)))
+    seq = [i for i in rng.permutation(len(d2)) if i not in eye] + eye
 else:
     d2 = []
     bc = np.argwhere(band & ~spot_mask)
