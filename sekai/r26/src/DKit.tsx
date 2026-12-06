@@ -4,7 +4,7 @@ import {AbsoluteFill,useVideoConfig} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import {rnd} from './Pilot';
+import {rnd} from './rnd';
 
 // ================= 色 =================
 export const D={wood:'#d4a879',woodD:'#b0804f',woodL:'#ecc79a',base:'#b8865a',skin:'#f3dcc2',cream:'#fbf4e6',white:'#f7f4ee',pink:'#f2a3b3',rose:'#e9c9c4',blue:'#8cb4d9',navy:'#4a5878',sky:'#d6ecfa',mint:'#a7d3a0',green:'#7fb88a',leaf:'#5f9e6e',yel:'#f1c75b',org:'#e99a5b',red:'#d9604f',brick:'#c9774e',grey:'#b9b6ae',dark:'#4b4a52',steel:'#9aa7b5',glass:'#bfdcee',ai:'#2f86d6',aiL:'#9fd6ff',roof:'#c98a6a',road:'#8f8f96',grass:'#b9d8a0',sand:'#ead9b5',snow:'#f6f8fb',gold:'#e3b341'};

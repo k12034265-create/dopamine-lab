@@ -1,7 +1,7 @@
 // ジオラマ部品キット 第2弾（暮らし・会議・駅・宇宙・電気・たとえ用の小物）
 import React,{useMemo} from 'react';
 import * as THREE from 'three';
-import {rnd} from './Pilot';
+import {rnd} from './rnd';
 import {D,B,Cy,Sp,Cone,Tor,Pl,Blob,M,txt,mkTex,woodTex,mottle,fabric,earthTex,Chair,Wheel,Win,Bench} from './DKit';
 
 // 2点を結ぶ棒
