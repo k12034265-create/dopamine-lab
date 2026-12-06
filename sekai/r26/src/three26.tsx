@@ -47,13 +47,20 @@ export const Door3D:React.FC<{f:number;n:number}>=({f,n})=>{
 
 // 56：裁判官席と木づち
 export const Court3D:React.FC<{f:number;n:number}>=({f,n})=>{
-  const hit=Math.max(0,Math.sin(Math.max(0,f-40)*0.35))*(f>40&&f<64?1:0);
-  const cam=K.camMix([0,3.6,9.4],[1.2,3.0,7.6],f/n);
-  return <ST cam={cam} look={[0,1.3,0]} fov={34} mood="day" area={10}>
-    <K.BaseBoard w={14} d={9} kind="wood"/>
-    <J.JudgeBench p={[0,0,-1.8]} s={1.3} sign=""/>
-    <J.Gavel p={[0.2,1.55,-0.5]} s={1.5} hit={hit}/>
-    <K.Doll p={[-2.6,0,1.6]} kind="m" body="#8a6aa8" base/><K.Doll p={[2.6,0,1.6]} kind="w" body="#ec7aa4" base/>
+  // 木槌を大きく：振り上げて、打つ。2回
+  const ph=(f%70);const swing=ph<28?cl(ph,0,28)*0.9:ph<34?0.9-((ph-28)/6)*0.9:0;
+  const hit=ph>=34&&ph<44?Math.sin((ph-34)/10*Math.PI)*0.04:0;
+  const cam=K.camMix([0.6,1.7,5.2],[-0.2,1.4,4.2],f/n);
+  return <ST cam={cam} look={[0,0.7,0]} fov={32} mood="day" area={8}>
+    <K.BaseBoard w={12} d={8} kind="wood"/>
+    <K.Cy p={[0,0.12,0]} r1={0.9} h={0.24} c="#7a5038"/>
+    <K.Cy p={[0,0.27,0]} r1={0.78} h={0.06} c="#9a6b50"/>
+    <group position={[-0.5,0.62-hit*0,0]} rotation={[0,0.35,swing*0.8]}>
+      <K.Cy p={[1.2,0,0]} r1={0.07} h={2.0} c="#b88a5c" r={[0,0,Math.PI/2]}/>
+      <K.Cy p={[0,0,0]} r1={0.3} h={1.0} c="#8a5a3a" r={[Math.PI/2,0,0]}/>
+      <K.Cy p={[0,0,0.52]} r1={0.33} h={0.08} c="#5a3a26" r={[Math.PI/2,0,0]}/>
+      <K.Cy p={[0,0,-0.52]} r1={0.33} h={0.08} c="#5a3a26" r={[Math.PI/2,0,0]}/>
+    </group>
   </ST>;};
 
 // 62：性格（重い）と異性関係（軽い）の天秤
