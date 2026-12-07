@@ -3,7 +3,8 @@
 チューブは高さ（容量）がバラバラ。満タンになったチューブの分は、となりの枝へ回る。
 0秒で水はもう流れていて、全チューブに少し入っている。最後に満タンになるチューブの色がオチ。
 （シャンパンタワー56〜58%の「最後に満タンになるのはどれ？」を、分かれ道＋色で作り直した型）
-使い方: python gen/tubes.py SEED 出力.mp4 [--dur 26]
+使い方: python gen/tubes.py SEED 出力.mp4 [--dur 26] [--spot]
+  --spot: 残り2本になると、ほかのチューブを暗くして2本にスポットライト（上から光の筋）を当てる（v2で追加）。
   SEED はチューブの高さの組み合わせ（＝答え）を変える。最後が「一番高いチューブ」にならない SEED を選ぶと意外性が出る。
   実行すると最後に満タンになる色を表示する。
 """
@@ -12,6 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 ARGS = sys.argv[1:]
 DUR_ = 26.0
+SPOT = '--spot' in ARGS
+if SPOT:
+    ARGS.remove('--spot')
 if '--dur' in ARGS:
     _i = ARGS.index('--dur'); DUR_ = float(ARGS[_i + 1]); del ARGS[_i:_i + 2]
 import lib
@@ -76,6 +80,8 @@ def state(t):
     j = min(len(hist_s) - 1, int(np.searchsorted(hist_s, sv)))
     return hist[j], flow_hist[j]
 full_video = np.interp(full_t, KS, KT)
+T_SPOT = float(np.sort(full_video)[NT - 3])   # moment only 2 tubes remain
+SPOT_K = [int(k) for k in order[-2:]]
 
 # ---------------- geometry
 TW = 84
@@ -241,6 +247,25 @@ for f in range(min(NF, LIMIT)):
         cv2.rectangle(lay, (int(XS[LAST] - TW / 2 - 14), tops[LAST] - 14), (int(XS[LAST] + TW / 2 + 14), BOT + 14), tuple(int(c * q) for c in COL[LAST]), 5)
     flash *= 0.9
     img = glow(bg, lay, 0.45, 5)
+    if SPOT and t >= T_SPOT:
+        q = min(1.0, (t - T_SPOT) / 0.5)
+        if t >= T_END:
+            q *= max(0.0, 1 - (t - T_END) / 0.8)
+        if q > 0:
+            m = np.full((H, W), 1.0 - 0.6 * q, np.float32)
+            for k in SPOT_K:
+                x0, x1 = int(XS[k] - TW / 2 - 30), int(XS[k] + TW / 2 + 30)
+                cone = np.array([(int(XS[k]) - 40, 0), (int(XS[k]) + 40, 0), (x1, BOT + 40), (x0, BOT + 40)], np.int32)
+                cv2.fillPoly(m, [cone], 1.0)
+            m = cv2.GaussianBlur(m, (0, 0), 18)
+            img = (img.astype(np.float32) * m[:, :, None]).clip(0, 255).astype(np.uint8)
+            beam = np.zeros_like(img)
+            for k in SPOT_K:
+                x0, x1 = int(XS[k] - TW / 2 - 30), int(XS[k] + TW / 2 + 30)
+                cone = np.array([(int(XS[k]) - 40, 0), (int(XS[k]) + 40, 0), (x1, BOT + 40), (x0, BOT + 40)], np.int32)
+                cv2.fillPoly(beam, [cone], (60, 60, 60))
+            beam = cv2.GaussianBlur(beam, (0, 0), 14)
+            img = cv2.addWeighted(img, 1.0, beam, 0.35 * q, 0)
     if t < T_END:
         put(img, '最後に満タンになるのは', 540, 165, 74)
         put(img, '何色のチューブ？', 540, 275, 84, (255, 226, 60), 1 + 0.04 * np.sin(t * 5))
