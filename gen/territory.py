@@ -2,7 +2,8 @@
 2色のインクがマス目を塗り広げ合う。前半は空きマスを取り合い、全部埋まったあとは境界で押し合い。
 途中で何度かリードが入れ替わり、最後に勝った色が光って「○○の勝ち！」。
 0秒で両側からもう色が広がっていて、下に「赤 ○% | ○% 青」の綱引きバーが見えている。
-使い方: python gen/territory.py SEED 出力.mp4 [--dur 26] [--close]
+使い方: python gen/territory.py SEED 出力.mp4 [--dur 26] [--close] [--pair gp]
+  --pair gp: 赤と青のかわりに、緑とピンクで対決（色ちがいの新しい組み合わせ）
   --close: ラスト約3秒で最後の逆転→51〜52%の僅差で決着（終盤は小数点つき表示・「ギリギリで○の勝ち！」）
   SEED で勝つ色・逆転の回数とタイミング・地形が変わる。
 テスト: FRAMES=120 python gen/territory.py 1 /tmp/x.mp4 （先頭120フレームだけ描く）
@@ -17,6 +18,9 @@ if '--dur' in ARGS:
 CLOSE = '--close' in ARGS            # v2: ラスト数秒で最後の逆転→僅差（小数点つき）で決着
 if CLOSE:
     ARGS.remove('--close')
+PAIR = 'rb'
+if '--pair' in ARGS:
+    _i = ARGS.index('--pair'); PAIR = ARGS[_i + 1]; del ARGS[_i:_i + 2]
 import lib
 lib.DUR = DUR_; lib.NF = int(DUR_ * 60)
 from lib import *
@@ -34,6 +38,10 @@ BY = 1010 - GR * CELL // 2
 NAMES = {1: '赤', 2: '青'}
 COL = {1: (70, 70, 255), 2: (255, 170, 40)}           # BGR
 COL_RGB = {1: (255, 80, 80), 2: (60, 180, 255)}
+if PAIR == 'gp':
+    NAMES = {1: '緑', 2: 'ピンク'}
+    COL = {1: (90, 215, 60), 2: (190, 90, 255)}
+    COL_RGB = {1: (70, 230, 110), 2: (255, 110, 200)}
 
 LOOP_XF = 24
 T_FULL = 6.5                         # 空きマスが無くなる目安
@@ -261,7 +269,7 @@ for f in range(min(NF, LIMIT)):
     lead_prev = ld
     lead_pop *= 0.93
     if t < T_END:
-        put(img, '赤と青、塗り合ったら…', 540, 180, 74)
+        put(img, f'{NAMES[1]}と{NAMES[2]}、塗り合ったら…', 540, 180, 74)
         put(img, '最後に勝つのはどっち？', 540, 285, 70, (255, 226, 60), 1 + 0.04 * np.sin(t * 5))
         if lead_pop > 0.05 and t > T_FULL * 0.8:
             put(img, '逆転！', 540, BY + GR * CELL // 2, 150, COL_RGB[ld], 1 + 0.5 * lead_pop, min(1.0, lead_pop * 1.5))

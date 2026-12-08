@@ -1,7 +1,8 @@
 """絵の具を垂らして紙を折ると…（デカルコマニー・非ボール型）。
 紙の右半分に絵の具がポタポタ落ちる → 左半分をパタンと折って押す → 開くと左右対称の絵（蝶）が出る。
 これを2回（大きな色の滴→細かい模様の滴）繰り返し、最後に絵が完成する。0秒で絵の具がもう落ちている。
-使い方: python gen/fold.py SEED 出力.mp4 [--dur 26] [--pic butterfly|ladybug|beetle|crab]
+使い方: python gen/fold.py SEED 出力.mp4 [--dur 26] [--pic butterfly|ladybug|beetle|crab|owl]
+  --pic owl: 1回目はオレンジの縦長のかたまりだけ→2回目に大きな黄色い目・耳の羽・くちばしが入って、フクロウになる。
   --pic crab: 1回目は赤い滴だけ（横長の赤い楕円）→2回目に大きなはさみ・目・脚が入って、カニになる。
   --pic beetle: 1回目は茶色い滴だけ（茶色い楕円）→2回目に角・頭・脚が入って、カブトムシになる。
   --pic ladybug: 1回目は赤い滴だけ（赤い丸い形）→2回目に黒い点・頭・脚が入って、てんとう虫になる。
@@ -186,6 +187,59 @@ elif PIC == 'crab':
     fullmask = wing | claw | legs | stalk | eyeb
     band = np.zeros((PH, HW), bool); spots = []; ex, ey = 0, 0
 
+elif PIC == 'owl':
+    # フクロウ (right half; x=0 is the fold). 1回目はオレンジの縦長のかたまり→2回目に大きな目・耳の羽・くちばし
+    wing = ell(0, 800, 320, 430, 0) < 1
+    wing_u8 = wing.astype(np.uint8)
+    dist = cv2.distanceTransform(wing_u8, cv2.DIST_L2, 5)
+    rr_ = np.clip(np.hypot((xx - 60) / 320, (yy - 760) / 430), 0, 1.3)
+    c_in = np.array(colorsys.hsv_to_rgb(0.085, 0.80, 1.0), np.float32)
+    c_out = np.array(colorsys.hsv_to_rgb(0.055, 0.88, 0.62), np.float32)
+    kk = np.clip(rr_, 0, 1)[..., None]
+    tgt = np.zeros((PH, HW, 3), np.float32)
+    tgt[:] = c_in * (1 - kk) + c_out * kk
+    basecol = tgt.copy()
+    BLK = (0.07, 0.05, 0.06)
+    DBR = (0.36, 0.17, 0.07)
+    YEL = (1.0, 0.86, 0.10)
+    CRM = (1.0, 0.93, 0.74)
+    def seg(a, b, r0, r1=None):
+        m = np.zeros((PH, HW), bool); r1 = r0 if r1 is None else r1
+        for tt in np.linspace(0, 1, 90):
+            m |= np.hypot(xx - (a[0] + (b[0] - a[0]) * tt), yy - (a[1] + (b[1] - a[1]) * tt)) < r0 + (r1 - r0) * tt
+        return m
+    EX, EY = 150, 580
+    disc = (ell(130, 590, 215, 185, 0) < 1) & wing
+    eyeo = np.hypot(xx - EX, yy - EY) < 118
+    eyep = np.hypot(xx - EX, yy - EY) < 60
+    eyeh = np.hypot(xx - EX + 20, yy - EY + 22) < 18
+    ring = (np.hypot(xx - EX, yy - EY) < 132) & ~eyeo
+    TUFT = [(150, 430), (250, 330), (330, 215)]
+    tuft = seg(TUFT[0], TUFT[1], 62, 42) | seg(TUFT[1], TUFT[2], 42, 8)
+    beak = (yy > 690) & (yy < 800) & (xx < 46 - (yy - 690) * 0.42)
+    crease = wing & (xx < 6)
+    edge = wing & (dist < 46) & (yy > 640)
+    chev = np.zeros((PH, HW), bool)
+    for cx_, cy_ in ((70, 930), (190, 960), (110, 1060), (240, 1070), (60, 1150), (170, 1160)):
+        chev |= seg((cx_ - 30, cy_ - 16), (cx_, cy_), 8) | seg((cx_, cy_), (cx_ + 30, cy_ - 16), 8)
+    chev &= wing & ~edge
+    feet = np.zeros((PH, HW), bool)
+    for a_, b_ in (((90, 1200), (60, 1285)), ((90, 1200), (120, 1288)), ((90, 1200), (170, 1270))):
+        feet |= seg(a_, b_, 13, 9)
+    feet &= ~wing
+    tgt[disc] = tgt[disc] * 0.35 + np.array(CRM, np.float32) * 0.65
+    tgt[edge | tuft] = DBR
+    tgt[chev] = DBR
+    tgt[ring] = DBR
+    tgt[eyeo] = YEL
+    tgt[eyep] = BLK
+    tgt[eyeh] = (1, 1, 0.97)
+    tgt[beak] = (0.95, 0.55, 0.08)
+    tgt[crease & ~disc & ~beak] = c_out * 0.8
+    tgt[feet] = (0.98, 0.70, 0.12)
+    fullmask = wing | tuft | feet
+    band = np.zeros((PH, HW), bool); spots = []; ex, ey = 0, 0
+
 
 else:
     up = ell(215, 470, 250, 215, -28)
@@ -318,6 +372,23 @@ elif PIC == 'crab':
     eye = [len(d2), len(d2) + 1]
     d2.append((78, 450, 28, BLK)); d2.append((68, 440, 9, (1, 1, 0.95)))
     seq = [i for i in rng.permutation(len(d2)) if i not in eye] + eye
+elif PIC == 'owl':
+    d2 = []
+    for (ax_, ay_), (bx_, by_) in zip(TUFT[:-1], TUFT[1:]):
+        for tt in (0.3, 0.7, 1.0):
+            d2.append((ax_ + (bx_ - ax_) * tt, ay_ + (by_ - ay_) * tt, 50 - 30 * tt * (by_ < 300), DBR))
+    for k in range(6):
+        ec = np.argwhere(edge); py, px = ec[rng.integers(len(ec))]; d2.append((px, py, rng.uniform(30, 44), DBR))
+    for cx_, cy_ in ((70, 930), (190, 960), (110, 1060), (240, 1070), (60, 1150), (170, 1160)):
+        d2.append((cx_, cy_ - 8, 22, DBR))
+    for k in range(4):
+        dc = np.argwhere(disc & ~eyeo & ~ring); py, px = dc[rng.integers(len(dc))]; d2.append((px, py, rng.uniform(40, 55), CRM))
+    d2.append((20, 730, 30, (0.95, 0.55, 0.08)))
+    d2.append((90, 1240, 22, (0.98, 0.70, 0.12)))
+    eye = [len(d2), len(d2) + 1, len(d2) + 2]
+    d2.append((EX, EY, 112, YEL)); d2.append((EX, EY, 58, BLK)); d2.append((EX - 20, EY - 22, 17, (1, 1, 0.97)))
+    seq = [i for i in rng.permutation(len(d2)) if i not in eye]
+    seq = seq[:len(seq) * 2 // 3] + eye + seq[len(seq) * 2 // 3:]
 else:
     d2 = []
     bc = np.argwhere(band & ~spot_mask)
