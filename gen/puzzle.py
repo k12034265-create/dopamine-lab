@@ -3,7 +3,8 @@
 最後に1個分の穴だけが残り、最後のピースがくるっと回って向きを合わせ、ストンと落ちてぴったり埋まる。
 オチは「途中で穴の形が見えて予想できて、最後に答え合わせ」。
 0秒でもう数個が積まれていて、1個が落ちている途中から始まる。
-使い方: python gen/puzzle.py SEED 出力.mp4 [--dur 26] [--cols 9 --rows 14]
+使い方: python gen/puzzle.py SEED 出力.mp4 [--dur 26] [--cols 9 --rows 14] [--spot]
+  --spot: 最後の1個が現れたら、穴と最後のピース以外を暗くする（スポットライト）。
   SEED でピースの分け方・色・落ちる順番が変わる。
 テスト: FRAMES=120 python gen/puzzle.py 1 /tmp/x.mp4 （先頭120フレームだけ描く）
 """
@@ -13,6 +14,9 @@ import numpy as np
 ARGS = sys.argv[1:]
 DUR_ = 26.0
 GC, GR = 9, 14
+SPOT = '--spot' in ARGS
+if SPOT:
+    ARGS.remove('--spot')
 for key in ('--dur', '--cols', '--rows'):
     if key in ARGS:
         _i = ARGS.index(key); v = ARGS[_i + 1]; del ARGS[_i:_i + 2]
@@ -278,6 +282,7 @@ for r, c in pieces[kL]:
     x, y = cell_xy(r, c)
     hole[y:y + C, x:x + C] = 255
 hole_cnts, _ = cv2.findContours(hole, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+spot_m = cv2.GaussianBlur(cv2.dilate(hole, np.ones((41, 41), np.uint8)).astype(np.float32) / 255, (0, 0), 18)[:, :, None]
 
 
 def paste(img, k, x0, y0, alpha=1.0, gain=1.0):
@@ -347,6 +352,10 @@ for f in range(min(NF, LIMIT)):
         paste(img, k, x0, int(y), alpha, gain)
     # last piece
     remaining = TOTAL - placed
+    if SPOT and T_APPEAR <= t < T_LAST + 0.7:
+        k_ = np.clip((t - T_APPEAR) / 0.4, 0, 1) * (1.0 if t < T_LAST else 1 - (t - T_LAST) / 0.7)
+        lvl = 1 - 0.68 * k_ * (1 - spot_m)
+        img[:] = (img * lvl).astype(np.uint8)
     if t >= T_APPEAR:
         if t < T_LAST:
             # pulsing outline of the hole
